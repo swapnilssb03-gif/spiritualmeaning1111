@@ -37,7 +37,7 @@ jobs:
         env:
           VITE_BASE_PATH: '/'
           VITE_SITE_URL: 'https://spiritualmeaning.info'
-          VITE_WORKBOOK_SCRIPT_URL: ${{ vars.VITE_WORKBOOK_SCRIPT_URL || '' }}
+          VITE_WORKBOOK_SCRIPT_URL: ${{ vars.VITE_WORKBOOK_SCRIPT_URL || 'https://script.google.com/macros/s/AKfycbySyY5Q1KPiMXKofH9hpvkzHR7PygvxWVWdrwuxA1Vnv-fBXqjNrT29w6fo2hT0yyoX/exec' }}
         run: npm run build
 
       - name: Upload GitHub Pages artifact

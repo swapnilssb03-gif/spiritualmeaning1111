@@ -108,8 +108,13 @@ export function SeoHead({
       'meta[name="robots"]',
       'name',
       'robots',
-      noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'
+      noindex ? 'noindex, nofollow, noarchive' : 'index, follow, max-image-preview:large'
     );
+    if (noindex) {
+      setMeta('meta[name="googlebot"]', 'name', 'googlebot', 'noindex, nofollow, noarchive');
+    } else {
+      removeMeta('meta[name="googlebot"]');
+    }
 
     // Open Graph
     setMeta('meta[property="og:type"]', 'property', 'og:type', ogType);

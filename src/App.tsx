@@ -8,7 +8,6 @@ import { AngelNumbersView } from './components/AngelNumbersView';
 import { DreamDictionaryView } from './components/DreamDictionaryView';
 import { WorkbookPage } from './components/WorkbookPage';
 import { AboutView } from './components/AboutView';
-import { WorkbookLeadsView } from './components/WorkbookLeadsView';
 import { NotFoundView } from './components/NotFoundView';
 import { LegalModal } from './components/LegalModal';
 import { ExitIntentModal } from './components/ExitIntentModal';
@@ -65,8 +64,6 @@ function AppShell() {
           <Route path="/dream-dictionary/:slug/" element={<DreamDictionaryView onNotify={showToast} />} />
           <Route path="/free-2027-workbook" element={<WorkbookPage onNotify={showToast} onOpenPrivacy={openPrivacy} />} />
           <Route path="/free-2027-workbook/" element={<WorkbookPage onNotify={showToast} onOpenPrivacy={openPrivacy} />} />
-          <Route path="/workbook-leads" element={<WorkbookLeadsView />} />
-          <Route path="/workbook-leads/" element={<WorkbookLeadsView />} />
           <Route
             path="/about"
             element={

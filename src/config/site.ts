@@ -29,7 +29,10 @@ export const SITE_CONFIG = {
       '2027 adds up to 11. A 35-page fillable and printable reflection workbook to find your number, close 2026, plan all 12 months, and track your signs.',
     // Google Apps Script Web App URL (see google-apps-script/SETUP.md).
     // Set VITE_WORKBOOK_SCRIPT_URL in your environment or paste the /exec URL here.
-    formEndpoint: (import.meta.env?.VITE_WORKBOOK_SCRIPT_URL || '').trim(),
+    formEndpoint: (
+      import.meta.env?.VITE_WORKBOOK_SCRIPT_URL ||
+      'https://script.google.com/macros/s/AKfycbySyY5Q1KPiMXKofH9hpvkzHR7PygvxWVWdrwuxA1Vnv-fBXqjNrT29w6fo2hT0yyoX/exec'
+    ).trim(),
     directPdfUrl: withBase('assets/aistudio/2027-Personal-Year-Numerology-Workbook_2295b551.pdf'),
     pagesEstimate: '35-page fillable PDF',
     format: 'Fillable & Print-Ready PDF (35 pages)',

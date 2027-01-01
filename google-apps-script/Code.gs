@@ -23,11 +23,15 @@ const CONFIG = {
   OWNER_EMAIL: 'swapnilssb03@gmail.com',
   SEND_OWNER_NOTIFICATION: true,
   SEND_READER_EMAIL: true,
-  // Replace with your live public PDF URL once deployed (e.g. your custom domain or GitHub Pages URL).
-  // If left as-is, the script falls back to the pdfUrl sent from the website.
-  PDF_DOWNLOAD_URL: '',
+  // Live public PDF URL on your custom domain (used in the reader welcome email).
+  PDF_DOWNLOAD_URL:
+    'https://spiritualmeaning.info/assets/aistudio/2027-Personal-Year-Numerology-Workbook_2295b551.pdf',
+  // Google Drive folder where you keep this Sheet:
+  // https://drive.google.com/drive/folders/1FVQ1Akso-Tu9qQIkL0XAeOJ_WSK7bHn0
   YOUTUBE_URL: 'https://www.youtube.com/@spiritualmeaning1111/',
   INSTAGRAM_URL: 'https://www.instagram.com/spiritualmeaning1111/',
+  FACEBOOK_URL: 'https://www.facebook.com/spiritualmeaning1111',
+  CONTACT_EMAIL: 'dreamsignals@yahoo.com',
   // Default timezone used if the visitor payload does not supply one.
   DEFAULT_TIMEZONE: 'Asia/Kolkata',
   HEADERS: [
@@ -232,8 +236,10 @@ function sendReaderWelcomeEmail(name, email, pdfUrl) {
           With light,<br /><strong>${CONFIG.BRAND_NAME}</strong>
         </p>
         <p style="font-family:Arial,sans-serif;font-size:12px;color:#5E6C7A;margin:12px 0 0;">
-          <a href="${CONFIG.YOUTUBE_URL}" style="color:#8A651E;">YouTube @spiritualmeaning1111</a> &nbsp;·&nbsp;
-          <a href="${CONFIG.INSTAGRAM_URL}" style="color:#8A651E;">Instagram @spiritualmeaning1111</a>
+          <a href="${CONFIG.YOUTUBE_URL}" style="color:#8A651E;">YouTube</a> &nbsp;·&nbsp;
+          <a href="${CONFIG.INSTAGRAM_URL}" style="color:#8A651E;">Instagram</a> &nbsp;·&nbsp;
+          <a href="${CONFIG.FACEBOOK_URL}" style="color:#8A651E;">Facebook</a> &nbsp;·&nbsp;
+          <a href="mailto:${CONFIG.CONTACT_EMAIL}" style="color:#8A651E;">${CONFIG.CONTACT_EMAIL}</a>
         </p>
         <p style="font-family:Arial,sans-serif;font-size:11px;color:#848D9A;margin:16px 0 0;">
           Offered for self-reflection, cultural and educational insight, and entertainment purposes.

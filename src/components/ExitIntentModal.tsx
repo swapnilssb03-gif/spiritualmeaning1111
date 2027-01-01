@@ -19,8 +19,7 @@ export function ExitIntentModal({ onOpenPrivacy }: ExitIntentModalProps) {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
 
-  const isExcludedRoute =
-    pathname.startsWith('/free-2027-workbook') || pathname.startsWith('/workbook-leads');
+  const isExcludedRoute = pathname.startsWith('/free-2027-workbook');
 
   useEffect(() => {
     if (isExcludedRoute || open) return;

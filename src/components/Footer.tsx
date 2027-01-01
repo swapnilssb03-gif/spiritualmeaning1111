@@ -121,7 +121,6 @@ export function Footer({ onOpenLegal, onOpenConsent }: FooterProps) {
             <h3 className="font-editorial text-lg text-[#FAF7F2] tracking-wide">Editorial</h3>
             <ul className="space-y-2.5 text-sm text-[#C9CDD6]">
               <li><Link to="/about/" className="hover:text-[#D4B26A] transition-colors">About &amp; Method</Link></li>
-              <li><Link to="/workbook-leads/" className="hover:text-[#D4B26A] transition-colors">Workbook Leads</Link></li>
               <li><button type="button" onClick={() => onOpenLegal('affiliate')} className="hover:text-[#D4B26A] transition-colors cursor-pointer">Affiliate Disclosure</button></li>
               <li><button type="button" onClick={() => onOpenLegal('privacy')} className="hover:text-[#D4B26A] transition-colors cursor-pointer">Privacy Policy</button></li>
               <li><button type="button" onClick={() => onOpenLegal('terms')} className="hover:text-[#D4B26A] transition-colors cursor-pointer">Terms of Use</button></li>

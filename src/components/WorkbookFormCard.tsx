@@ -244,11 +244,20 @@ export function WorkbookFormCard({ tone = 'dark', idPrefix, onOpenPrivacy }: Wor
 
     try {
       const payload = buildTrackingPayload('workbook_signup', cleanName, cleanEmail, honeypot);
-      await saveLeadToFirestore(payload);
+      const tasks: Promise<void>[] = [saveLeadToFirestore(payload)];
       if (SITE_CONFIG.workbook.formEndpoint) {
-        await postToEndpoint(payload).catch(() => {
-          // Optional secondary webhook failure should not block the reader's PDF.
-        });
+        tasks.unshift(postToEndpoint(payload));
+      }
+      const results = await Promise.allSettled(tasks);
+      const sheetSucceeded = SITE_CONFIG.workbook.formEndpoint
+        ? results[0].status === 'fulfilled'
+        : false;
+      const anySucceeded = results.some((r) => r.status === 'fulfilled');
+      if (!anySucceeded) {
+        throw new Error('All submission targets failed');
+      }
+      if (!sheetSucceeded && SITE_CONFIG.workbook.formEndpoint) {
+        console.warn('Workbook Google Sheet endpoint did not respond cleanly; backup saved.');
       }
       trackEvent('workbook_signup', { source_page: payload.sourcePage });
       const record = { firstName: cleanName, email: cleanEmail };
