@@ -498,6 +498,7 @@ export function WorkbookLeadsView() {
           title="Workbook Sheet & Email Dashboard | Spiritual Meaning"
           description="Owner dashboard for syncing Free 2027 Workbook downloads to Google Sheets and sending welcome emails via Gmail."
           path="/workbook-leads/"
+          noindex
         />
         <p className="text-sm text-[#5E6C7A]">Checking your sign-in session...</p>
       </section>
@@ -511,6 +512,7 @@ export function WorkbookLeadsView() {
           title="Workbook Sheet & Email Dashboard | Spiritual Meaning"
           description="Owner dashboard for syncing Free 2027 Workbook downloads to Google Sheets and sending welcome emails via Gmail."
           path="/workbook-leads/"
+          noindex
         />
         <div className="bg-[#FAF7F2] border border-[#DFD5C3] rounded-sm p-8 sm:p-12 text-center space-y-6">
           <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#8A651E]">
@@ -548,6 +550,7 @@ export function WorkbookLeadsView() {
           title="Owner Access Required | Spiritual Meaning"
           description="Owner-only access for Spiritual Meaning workbook downloads."
           path="/workbook-leads/"
+          noindex
         />
         <div className="bg-[#FAF7F2] border border-[#DFD5C3] rounded-sm p-8 sm:p-10 space-y-5">
           <h1 className="font-editorial text-3xl text-[#161B2E]">Owner Account Required</h1>
@@ -583,6 +586,7 @@ export function WorkbookLeadsView() {
         title="Workbook Sheet & Email Dashboard | Spiritual Meaning"
         description="Owner dashboard for syncing Free 2027 Workbook downloads to Google Sheets and sending welcome emails via Gmail."
         path="/workbook-leads/"
+        noindex
       />
 
       {/* Header */}

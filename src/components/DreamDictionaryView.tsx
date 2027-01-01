@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Search, ArrowRight, ChevronDown, Play, Calculator } from 'lucide-react';
+import { Search, ArrowRight, ChevronDown, Calculator } from 'lucide-react';
 import {
   DREAM_SYMBOLS,
   DREAM_CATEGORIES,
@@ -9,12 +9,22 @@ import {
 } from '../data/dreamSymbols';
 import { getAngelBySlug } from '../data/angelNumbers';
 import { getCalculatorBySlug } from '../data/calculators';
-import { getVideoById, CHANNEL_URL } from '../data/videos';
 import { SITE_CONFIG } from '../config/site';
-import { SeoHead, buildCanonicalUrl } from './SeoHead';
+import { OG_IMAGES } from '../config/ogMeta';
+import {
+  SeoHead,
+  buildCanonicalUrl,
+  buildAbsoluteImageUrl,
+  buildOrganizationLogoSchema,
+} from './SeoHead';
 import { Breadcrumbs } from './Breadcrumbs';
+import { SocialShareBar } from './SocialShareBar';
 
-export function DreamDictionaryView() {
+interface DreamDictionaryViewProps {
+  onNotify?: (message: string) => void;
+}
+
+export function DreamDictionaryView({ onNotify }: DreamDictionaryViewProps) {
   const { slug } = useParams<{ slug?: string }>();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<DreamCategory | 'All'>('All');
@@ -45,7 +55,6 @@ export function DreamDictionaryView() {
       .map((s) => getAngelBySlug(s))
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
     const relatedCalc = getCalculatorBySlug(activeDream.relatedCalculatorSlug);
-    const recVideo = getVideoById(activeDream.recommendedVideoId);
 
     return (
       <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
@@ -54,6 +63,10 @@ export function DreamDictionaryView() {
           description={activeDream.metaDescription}
           path={`/dream-dictionary/${activeDream.slug}/`}
           ogType="article"
+          ogImage={OG_IMAGES.dreamDictionary}
+          ogImageAlt={`${activeDream.symbol} Dream Meaning — Psychology & Symbolism`}
+          publishedTime={SITE_CONFIG.defaultPublishedDate}
+          modifiedTime={activeDream.lastReviewed}
           breadcrumbs={[
             { name: 'Home', path: '/' },
             { name: 'Dream Dictionary', path: '/dream-dictionary/' },
@@ -61,18 +74,30 @@ export function DreamDictionaryView() {
           ]}
           schemas={[
             {
-              '@context': 'https://schema.org',
               '@type': 'Article',
               headline: `${activeDream.symbol} Dream Meaning: Psychology, Symbolism & Scenarios`,
               description: activeDream.metaDescription,
+              image: buildAbsoluteImageUrl(OG_IMAGES.dreamDictionary.assetPath),
               datePublished: SITE_CONFIG.defaultPublishedDate,
               dateModified: activeDream.lastReviewed,
-              author: { '@type': 'Organization', name: SITE_CONFIG.brandName },
-              publisher: { '@type': 'Organization', name: SITE_CONFIG.brandName },
-              mainEntityOfPage: buildCanonicalUrl(`/dream-dictionary/${activeDream.slug}/`),
+              articleSection: activeDream.category,
+              inLanguage: 'en',
+              author: {
+                '@type': 'Organization',
+                name: SITE_CONFIG.brandName,
+                url: buildCanonicalUrl('/about/'),
+              },
+              publisher: {
+                '@type': 'Organization',
+                name: SITE_CONFIG.brandName,
+                logo: buildOrganizationLogoSchema(),
+              },
+              mainEntityOfPage: {
+                '@type': 'WebPage',
+                '@id': buildCanonicalUrl(`/dream-dictionary/${activeDream.slug}/`),
+              },
             },
             {
-              '@context': 'https://schema.org',
               '@type': 'FAQPage',
               mainEntity: activeDream.faqs.map((faq) => ({
                 '@type': 'Question',
@@ -107,6 +132,17 @@ export function DreamDictionaryView() {
             <Link to="/about/" className="text-[#8A651E] underline underline-offset-4 hover:text-[#161B2E]">
               Editorial methodology
             </Link>
+          </div>
+          <div className="mt-5">
+            <SocialShareBar
+              title={`${activeDream.symbol} Dream Meaning`}
+              description={activeDream.shortMeaning}
+              path={`/dream-dictionary/${activeDream.slug}/`}
+              imageAssetPath={OG_IMAGES.dreamDictionary.assetPath}
+              label="Share guide"
+              compact
+              onNotify={onNotify}
+            />
           </div>
         </header>
 
@@ -286,44 +322,22 @@ export function DreamDictionaryView() {
           </section>
         </div>
 
-        {/* Video + Workbook Pair */}
-        <div className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-6">
-          {recVideo && (
-            <a
-              href={recVideo.youtubeUrl || CHANNEL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group bg-[#111625] text-[#FAF7F2] border border-[#D4B26A]/30 rounded-sm p-6 flex flex-col justify-between gap-4 hover:border-[#D4B26A] transition-colors"
-            >
-              <div>
-                <p className="text-xs text-[#D4B26A] tracking-[0.16em] uppercase mb-2">
-                  Matching Video · {recVideo.duration}
-                </p>
-                <h3 className="font-editorial text-2xl text-[#FAF7F2] leading-snug">{recVideo.title}</h3>
-              </div>
-              <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#D4B26A]">
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>Watch on {SITE_CONFIG.youtubeHandle}</span>
-              </span>
-            </a>
-          )}
-
-          <div className="bg-[#F2ECE1] border border-[#DFD5C3] rounded-sm p-6 flex flex-col justify-between gap-4">
-            <div>
-              <p className="text-xs text-[#8A651E] tracking-[0.16em] uppercase mb-2">Free 35-Page PDF</p>
-              <h3 className="font-editorial text-2xl text-[#161B2E] leading-snug">{SITE_CONFIG.workbook.title}</h3>
-              <p className="mt-2 text-sm text-[#5E6C7A]">
-                Log recurring dreams beside angel numbers across all four quarters of 2027.
-              </p>
-            </div>
-            <Link
-              to={SITE_CONFIG.workbook.slug}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#161B2E] hover:text-[#8A651E]"
-            >
-              <span>Download Free 2027 Workbook</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+        {/* Free 2027 Workbook Callout */}
+        <div className="mt-14 bg-[#F2ECE1] border border-[#DFD5C3] rounded-sm p-7 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="max-w-xl">
+            <p className="text-xs text-[#8A651E] tracking-[0.16em] uppercase mb-2">Free 35-Page PDF</p>
+            <h3 className="font-editorial text-2xl sm:text-3xl text-[#161B2E] leading-snug">{SITE_CONFIG.workbook.title}</h3>
+            <p className="mt-2 text-sm text-[#5E6C7A]">
+              Log recurring dreams beside angel numbers across all four quarters of 2027.
+            </p>
           </div>
+          <Link
+            to={SITE_CONFIG.workbook.slug}
+            className="inline-flex items-center gap-1.5 px-5 py-3 bg-[#161B2E] hover:bg-[#232B45] text-[#FAF7F2] text-xs font-semibold rounded-sm whitespace-nowrap shrink-0 transition-colors"
+          >
+            <span>Download Free 2027 Workbook</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
         {/* Continue Exploring */}
@@ -377,9 +391,30 @@ export function DreamDictionaryView() {
         title="Dream Dictionary – 50 Research-Informed Guides | Spiritual Meaning"
         description="Search 50 in-depth, AEO-structured dream symbol guides blending REM sleep psychology, cultural history, emotional contexts, scenario variations, and morning prompts."
         path="/dream-dictionary/"
+        ogImage={OG_IMAGES.dreamDictionary}
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Dream Dictionary', path: '/dream-dictionary/' },
+        ]}
+        schemas={[
+          {
+            '@type': 'CollectionPage',
+            name: 'Dream Dictionary – 50 Research-Informed Guides',
+            description:
+              'Search 50 in-depth, AEO-structured dream symbol guides blending REM sleep psychology, cultural history, emotional contexts, scenario variations, and morning prompts.',
+            url: buildCanonicalUrl('/dream-dictionary/'),
+            primaryImageOfPage: buildAbsoluteImageUrl(OG_IMAGES.dreamDictionary.assetPath),
+            mainEntity: {
+              '@type': 'ItemList',
+              numberOfItems: DREAM_SYMBOLS.length,
+              itemListElement: DREAM_SYMBOLS.map((entry, idx) => ({
+                '@type': 'ListItem',
+                position: idx + 1,
+                name: `${entry.symbol} Dream Meaning`,
+                url: buildCanonicalUrl(`/dream-dictionary/${entry.slug}/`),
+              })),
+            },
+          },
         ]}
       />
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Dream Dictionary' }]} />
@@ -395,6 +430,18 @@ export function DreamDictionaryView() {
           Thoughtful guides grounded in emotional memory, Jungian symbolism, and cross-cultural
           history—designed for clarity instead of rigid superstition.
         </p>
+      </div>
+
+      <div className="mt-6">
+        <SocialShareBar
+          title="Dream Dictionary – 50 Research-Informed Guides | Spiritual Meaning"
+          description="Explore 50 dream symbol interpretations blending sleep psychology, cultural history, and morning reflection prompts."
+          path="/dream-dictionary/"
+          imageAssetPath={OG_IMAGES.dreamDictionary.assetPath}
+          label="Share dictionary"
+          compact
+          onNotify={onNotify}
+        />
       </div>
 
       <div className="mt-8 space-y-5">

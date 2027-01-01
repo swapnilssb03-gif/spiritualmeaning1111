@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Calculator, Search, Play } from 'lucide-react';
+import { ArrowRight, ChevronDown, Calculator, Search } from 'lucide-react';
 import {
   ANGEL_NUMBERS,
   ANGEL_CATEGORIES,
@@ -9,12 +9,22 @@ import {
 } from '../data/angelNumbers';
 import { getDreamBySlug } from '../data/dreamSymbols';
 import { getCalculatorBySlug } from '../data/calculators';
-import { getVideoById, CHANNEL_URL } from '../data/videos';
 import { SITE_CONFIG } from '../config/site';
-import { SeoHead, buildCanonicalUrl } from './SeoHead';
+import { OG_IMAGES } from '../config/ogMeta';
+import {
+  SeoHead,
+  buildCanonicalUrl,
+  buildAbsoluteImageUrl,
+  buildOrganizationLogoSchema,
+} from './SeoHead';
 import { Breadcrumbs } from './Breadcrumbs';
+import { SocialShareBar } from './SocialShareBar';
 
-export function AngelNumbersView() {
+interface AngelNumbersViewProps {
+  onNotify?: (message: string) => void;
+}
+
+export function AngelNumbersView({ onNotify }: AngelNumbersViewProps) {
   const { slug } = useParams<{ slug?: string }>();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [query, setQuery] = useState('');
@@ -46,7 +56,6 @@ export function AngelNumbersView() {
       .map((s) => getDreamBySlug(s))
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
     const relatedCalc = getCalculatorBySlug(entry.relatedCalculatorSlug);
-    const recVideo = getVideoById(entry.recommendedVideoId);
 
     return (
       <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
@@ -55,6 +64,10 @@ export function AngelNumbersView() {
           description={entry.metaDescription}
           path={`/angel-numbers/${entry.slug}/`}
           ogType="article"
+          ogImage={OG_IMAGES.angelNumbers}
+          ogImageAlt={`Angel Number ${entry.number} Meaning — ${entry.title}`}
+          publishedTime={SITE_CONFIG.defaultPublishedDate}
+          modifiedTime={entry.lastReviewed}
           breadcrumbs={[
             { name: 'Home', path: '/' },
             { name: 'Angel Numbers', path: '/angel-numbers/' },
@@ -62,18 +75,31 @@ export function AngelNumbersView() {
           ]}
           schemas={[
             {
-              '@context': 'https://schema.org',
               '@type': 'Article',
               headline: `Angel Number ${entry.number} Meaning: ${entry.title}`,
               description: entry.metaDescription,
+              image: buildAbsoluteImageUrl(OG_IMAGES.angelNumbers.assetPath),
               datePublished: SITE_CONFIG.defaultPublishedDate,
               dateModified: entry.lastReviewed,
-              author: { '@type': 'Organization', name: SITE_CONFIG.brandName },
-              publisher: { '@type': 'Organization', name: SITE_CONFIG.brandName },
-              mainEntityOfPage: buildCanonicalUrl(`/angel-numbers/${entry.slug}/`),
+              articleSection: entry.category,
+              keywords: entry.keywords.join(', '),
+              inLanguage: 'en',
+              author: {
+                '@type': 'Organization',
+                name: SITE_CONFIG.brandName,
+                url: buildCanonicalUrl('/about/'),
+              },
+              publisher: {
+                '@type': 'Organization',
+                name: SITE_CONFIG.brandName,
+                logo: buildOrganizationLogoSchema(),
+              },
+              mainEntityOfPage: {
+                '@type': 'WebPage',
+                '@id': buildCanonicalUrl(`/angel-numbers/${entry.slug}/`),
+              },
             },
             {
-              '@context': 'https://schema.org',
               '@type': 'FAQPage',
               mainEntity: entry.faqs.map((faq) => ({
                 '@type': 'Question',
@@ -107,6 +133,17 @@ export function AngelNumbersView() {
             <Link to="/about/" className="text-[#8A651E] underline underline-offset-4 hover:text-[#161B2E]">
               Editorial methodology
             </Link>
+          </div>
+          <div className="mt-5">
+            <SocialShareBar
+              title={`Angel Number ${entry.number}: ${entry.title}`}
+              description={entry.quickAnswer}
+              path={`/angel-numbers/${entry.slug}/`}
+              imageAssetPath={OG_IMAGES.angelNumbers.assetPath}
+              label="Share guide"
+              compact
+              onNotify={onNotify}
+            />
           </div>
         </header>
 
@@ -310,44 +347,22 @@ export function AngelNumbersView() {
           </section>
         </div>
 
-        {/* Video + Free 2027 Workbook Pair */}
-        <div className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-6">
-          {recVideo && (
-            <a
-              href={recVideo.youtubeUrl || CHANNEL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group bg-[#111625] text-[#FAF7F2] border border-[#D4B26A]/30 rounded-sm p-6 flex flex-col justify-between gap-4 hover:border-[#D4B26A] transition-colors"
-            >
-              <div>
-                <p className="text-xs text-[#D4B26A] tracking-[0.16em] uppercase mb-2">
-                  Matching Video · {recVideo.duration}
-                </p>
-                <h3 className="font-editorial text-2xl text-[#FAF7F2] leading-snug">{recVideo.title}</h3>
-              </div>
-              <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#D4B26A]">
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>Watch on {SITE_CONFIG.youtubeHandle}</span>
-              </span>
-            </a>
-          )}
-
-          <div className="bg-[#F2ECE1] border border-[#DFD5C3] rounded-sm p-6 flex flex-col justify-between gap-4">
-            <div>
-              <p className="text-xs text-[#8A651E] tracking-[0.16em] uppercase mb-2">Free 35-Page PDF</p>
-              <h3 className="font-editorial text-2xl text-[#161B2E] leading-snug">{SITE_CONFIG.workbook.title}</h3>
-              <p className="mt-2 text-sm text-[#5E6C7A]">
-                See how recurring sequences like {entry.number} intersect with your 2027 Personal Year cycle.
-              </p>
-            </div>
-            <Link
-              to={SITE_CONFIG.workbook.slug}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#161B2E] hover:text-[#8A651E]"
-            >
-              <span>Download Free 2027 Workbook</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+        {/* Free 2027 Workbook Callout */}
+        <div className="mt-14 bg-[#F2ECE1] border border-[#DFD5C3] rounded-sm p-7 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="max-w-xl">
+            <p className="text-xs text-[#8A651E] tracking-[0.16em] uppercase mb-2">Free 35-Page PDF</p>
+            <h3 className="font-editorial text-2xl sm:text-3xl text-[#161B2E] leading-snug">{SITE_CONFIG.workbook.title}</h3>
+            <p className="mt-2 text-sm text-[#5E6C7A]">
+              See how recurring sequences like {entry.number} intersect with your 2027 Personal Year cycle.
+            </p>
           </div>
+          <Link
+            to={SITE_CONFIG.workbook.slug}
+            className="inline-flex items-center gap-1.5 px-5 py-3 bg-[#161B2E] hover:bg-[#232B45] text-[#FAF7F2] text-xs font-semibold rounded-sm whitespace-nowrap shrink-0 transition-colors"
+          >
+            <span>Download Free 2027 Workbook</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
         {/* Continue Exploring Hub-and-Spoke Module */}
@@ -405,9 +420,30 @@ export function AngelNumbersView() {
         title="50 Angel Numbers Library (000–9999) | Spiritual Meaning"
         description="Explore 50 research-informed, AEO-structured angel number guides covering triple digits, quadruple master numbers, mirror clock hours, and compound codes."
         path="/angel-numbers/"
+        ogImage={OG_IMAGES.angelNumbers}
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Angel Numbers', path: '/angel-numbers/' },
+        ]}
+        schemas={[
+          {
+            '@type': 'CollectionPage',
+            name: '50 Angel Numbers Library (000–9999)',
+            description:
+              'Explore 50 research-informed, AEO-structured angel number guides covering triple digits, quadruple master numbers, mirror clock hours, and compound codes.',
+            url: buildCanonicalUrl('/angel-numbers/'),
+            primaryImageOfPage: buildAbsoluteImageUrl(OG_IMAGES.angelNumbers.assetPath),
+            mainEntity: {
+              '@type': 'ItemList',
+              numberOfItems: ANGEL_NUMBERS.length,
+              itemListElement: ANGEL_NUMBERS.map((a, idx) => ({
+                '@type': 'ListItem',
+                position: idx + 1,
+                name: `Angel Number ${a.number}: ${a.title}`,
+                url: buildCanonicalUrl(`/angel-numbers/${a.slug}/`),
+              })),
+            },
+          },
         ]}
       />
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Angel Numbers' }]} />
@@ -432,6 +468,18 @@ export function AngelNumbersView() {
           <Calculator className="w-4 h-4" />
           <span>Decode Custom Number</span>
         </Link>
+      </div>
+
+      <div className="mt-6">
+        <SocialShareBar
+          title="50 Angel Numbers Library (000–9999) | Spiritual Meaning"
+          description="Browse 50 research-informed guides for repeating numbers, mirror clock hours, and master sequences."
+          path="/angel-numbers/"
+          imageAssetPath={OG_IMAGES.angelNumbers.assetPath}
+          label="Share library"
+          compact
+          onNotify={onNotify}
+        />
       </div>
 
       <div className="mt-8 space-y-5">

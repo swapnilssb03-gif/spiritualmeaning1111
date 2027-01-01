@@ -8,17 +8,17 @@ import {
   Sparkles,
   BookOpen,
   Users,
-  Play,
   ChevronDown,
 } from 'lucide-react';
 import { ANGEL_NUMBERS, getAngelByNumber } from '../data/angelNumbers';
 import { DREAM_SYMBOLS } from '../data/dreamSymbols';
 import { CALCULATORS } from '../data/calculators';
-import { VIDEOS, CHANNEL_URL } from '../data/videos';
 import { FAQS } from '../data/faqs';
 import { SITE_CONFIG, withBase } from '../config/site';
-import { SeoHead, buildCanonicalUrl } from './SeoHead';
+import { OG_IMAGES } from '../config/ogMeta';
+import { SeoHead, buildCanonicalUrl, buildOrganizationSchema, buildAbsoluteImageUrl } from './SeoHead';
 import { WorkbookBanner } from './WorkbookBanner';
+import { SocialShareBar } from './SocialShareBar';
 
 const TOOL_ICONS = {
   'life-path': Compass,
@@ -27,7 +27,12 @@ const TOOL_ICONS = {
   compatibility: Users,
 } as const;
 
-export function HomeView() {
+interface HomeViewProps {
+  onNotify?: (message: string) => void;
+  onOpenPrivacy?: () => void;
+}
+
+export function HomeView({ onNotify, onOpenPrivacy }: HomeViewProps) {
   const navigate = useNavigate();
   const [lookup, setLookup] = useState('');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -62,7 +67,6 @@ export function HomeView() {
     ['111', '222', '444', '555', '777', '1111'].includes(a.number)
   );
   const flagshipDreams = DREAM_SYMBOLS.slice(0, 6);
-  const latestVideos = VIDEOS.slice(0, 3);
 
   return (
     <div>
@@ -70,20 +74,15 @@ export function HomeView() {
         title="Spiritual Meaning – Dreams, Angel Numbers & Numerology"
         description="Decode your dreams, angel numbers, and divine signs with research-informed guides, free numerology calculators, and the Free 2027 Personal Year Workbook."
         path="/"
+        ogImage={OG_IMAGES.home}
         schemas={[
+          buildOrganizationSchema(),
           {
-            '@context': 'https://schema.org',
-            '@type': 'Organization',
-            name: SITE_CONFIG.brandName,
-            url: buildCanonicalUrl('/'),
-            sameAs: [SITE_CONFIG.youtubeUrl],
-            description: SITE_CONFIG.mission,
-          },
-          {
-            '@context': 'https://schema.org',
             '@type': 'WebSite',
+            '@id': `${buildCanonicalUrl('/')}#website`,
             name: SITE_CONFIG.brandName,
             url: buildCanonicalUrl('/'),
+            publisher: { '@id': `${buildCanonicalUrl('/')}#organization` },
             potentialAction: {
               '@type': 'SearchAction',
               target: `${buildCanonicalUrl('/dream-dictionary/')}?q={search_term_string}`,
@@ -91,7 +90,14 @@ export function HomeView() {
             },
           },
           {
-            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: 'Spiritual Meaning – Dreams, Angel Numbers & Numerology',
+            url: buildCanonicalUrl('/'),
+            primaryImageOfPage: buildAbsoluteImageUrl(OG_IMAGES.home.assetPath),
+            isPartOf: { '@id': `${buildCanonicalUrl('/')}#website` },
+            about: { '@id': `${buildCanonicalUrl('/')}#organization` },
+          },
+          {
             '@type': 'FAQPage',
             mainEntity: FAQS.map((faq) => ({
               '@type': 'Question',
@@ -200,7 +206,7 @@ export function HomeView() {
             Everything here is free—no paid store, no paywalls, no login required
           </p>
           <a
-            href={CHANNEL_URL}
+            href={SITE_CONFIG.youtubeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#161B2E] hover:text-[#8A651E] whitespace-nowrap shrink-0"
@@ -324,60 +330,20 @@ export function HomeView() {
         </div>
       </section>
 
-      {/* 5. LATEST YOUTUBE VIDEOS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-22">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-10 border-b border-[#DFD5C3]">
-          <div>
-            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#8A651E] mb-2.5">
-              Watch &amp; Reflect
-            </p>
-            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-normal text-[#161B2E]">
-              Latest From {SITE_CONFIG.youtubeHandle}
-            </h2>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link to="/videos/" className="text-sm font-medium text-[#5E6C7A] hover:text-[#161B2E]">
-              Full Video Library
-            </Link>
-            <a
-              href={CHANNEL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#161B2E] text-[#FAF7F2] hover:bg-[#232B45] rounded-sm transition-colors"
-            >
-              <span>Subscribe on YouTube</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
-        </div>
+      {/* 5. SINGLE FREE CENTERPIECE WORKBOOK BANNER */}
+      <WorkbookBanner onOpenPrivacy={onOpenPrivacy} />
 
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-7">
-          {latestVideos.map((video) => (
-            <Link
-              key={video.id}
-              to="/videos/"
-              className="group bg-[#FAF7F2] border border-[#DFD5C3] hover:border-[#B88E3A] rounded-sm overflow-hidden flex flex-col transition-colors"
-            >
-              <div className="relative aspect-video w-full bg-[#111625] text-[#FAF7F2] celestial-grid-bg flex flex-col items-center justify-center border-b border-[#D4B26A]/25">
-                <span className="font-editorial text-5xl text-[#D4B26A] tabular-nums">{video.motif}</span>
-                <span className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-[#C9CDD6] group-hover:text-[#D4B26A]">
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>Watch Episode</span>
-                </span>
-                <span className="absolute bottom-2.5 right-3 text-[11px] text-[#B9BFC9] tabular-nums">{video.duration}</span>
-              </div>
-              <div className="p-6">
-                <p className="text-xs text-[#8A651E] mb-1.5">{video.topic}</p>
-                <h3 className="font-editorial text-2xl font-medium text-[#161B2E] leading-snug">{video.title}</h3>
-                <p className="mt-2 text-sm text-[#5E6C7A] leading-relaxed">{video.summary}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
+      {/* 6. SHARE SPIRITUAL MEANING */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+        <SocialShareBar
+          title="Spiritual Meaning – Dreams, Angel Numbers & Numerology"
+          description="Free numerology calculators, 50 angel number guides, 50 dream symbols, and the Free 2027 Personal Year Workbook."
+          path="/"
+          imageAssetPath={OG_IMAGES.home.assetPath}
+          label="Share Spiritual Meaning"
+          onNotify={onNotify}
+        />
       </section>
-
-      {/* 6. SINGLE FREE CENTERPIECE WORKBOOK BANNER */}
-      <WorkbookBanner />
 
       {/* 7. FAQ ACCORDION */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-22">

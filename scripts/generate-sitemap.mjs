@@ -38,7 +38,6 @@ const staticRoutes = [
   { loc: '/angel-numbers/', changefreq: 'weekly', priority: '0.9' },
   { loc: '/dream-dictionary/', changefreq: 'weekly', priority: '0.9' },
   { loc: '/free-2027-workbook/', changefreq: 'monthly', priority: '0.9' },
-  { loc: '/videos/', changefreq: 'weekly', priority: '0.8' },
   { loc: '/about/', changefreq: 'monthly', priority: '0.7' },
 ];
 

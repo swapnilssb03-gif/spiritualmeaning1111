@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { SITE_CONFIG, withBase } from '../config/site';
+import { OG_IMAGES } from '../config/ogMeta';
 import { OFFICIAL_LOGO_SRC } from './BrandMark';
-import { SeoHead } from './SeoHead';
+import { SeoHead, buildCanonicalUrl, buildOrganizationSchema, buildAbsoluteImageUrl } from './SeoHead';
 import { Breadcrumbs } from './Breadcrumbs';
+import { SocialShareBar } from './SocialShareBar';
 
 const METHODOLOGY = [
   {
@@ -23,16 +25,41 @@ const METHODOLOGY = [
   },
 ];
 
-export function AboutView() {
+interface AboutViewProps {
+  onNotify?: (message: string) => void;
+  onOpenAffiliate?: () => void;
+  onOpenPrivacy?: () => void;
+  onOpenConsent?: () => void;
+}
+
+export function AboutView({
+  onNotify,
+  onOpenAffiliate,
+  onOpenPrivacy,
+  onOpenConsent,
+}: AboutViewProps) {
   return (
     <article className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
       <SeoHead
         title="About & Editorial Methodology | Spiritual Meaning"
         description="Learn how Spiritual Meaning blends psychology, historical context, and grounded symbolism across dreams, angel numbers, and free numerology tools."
         path="/about/"
+        ogImage={OG_IMAGES.about}
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'About', path: '/about/' },
+        ]}
+        schemas={[
+          {
+            '@type': 'AboutPage',
+            name: 'About & Editorial Methodology | Spiritual Meaning',
+            description:
+              'Learn how Spiritual Meaning blends psychology, historical context, and grounded symbolism across dreams, angel numbers, and free numerology tools.',
+            url: buildCanonicalUrl('/about/'),
+            primaryImageOfPage: buildAbsoluteImageUrl(OG_IMAGES.about.assetPath),
+            mainEntity: { '@id': `${buildCanonicalUrl('/')}#organization` },
+          },
+          buildOrganizationSchema(),
         ]}
       />
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'About' }]} />
@@ -84,6 +111,17 @@ export function AboutView() {
         </p>
       </div>
 
+      <div className="mt-10 max-w-prose">
+        <SocialShareBar
+          title="About & Editorial Methodology | Spiritual Meaning"
+          description="How Spiritual Meaning blends psychology, history, and grounded symbolism."
+          path="/about/"
+          imageAssetPath={OG_IMAGES.about.assetPath}
+          label="Share this page"
+          onNotify={onNotify}
+        />
+      </div>
+
       <div className="mt-16 pt-12 border-t border-[#DFD5C3] grid grid-cols-1 md:grid-cols-3 gap-8">
         {METHODOLOGY.map((item) => (
           <div key={item.index}>
@@ -93,6 +131,65 @@ export function AboutView() {
           </div>
         ))}
       </div>
+
+      {/* Affiliate & Analytics Transparency */}
+      <section className="mt-14 bg-[#F2ECE1] border border-[#DFD5C3] rounded-sm p-7 sm:p-9 space-y-4">
+        <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#8A651E]">
+          Transparency &amp; Reader Trust
+        </p>
+        <h2 className="font-editorial text-3xl text-[#161B2E]">
+          Affiliate Links, GA4 Analytics &amp; Promotional Data Use
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm leading-relaxed text-[#2A2F3D]">
+          <p>
+            <strong>Affiliate Disclosure:</strong> All calculators, guides, and the 2027 Workbook
+            are free. To support ongoing research and hosting, certain recommendations or
+            promotional emails may include affiliate links that earn a small commission at no extra
+            cost to you. Partnerships never shape our interpretations.
+          </p>
+          <p>
+            <strong>Analytics &amp; Non-Sale Guarantee:</strong> With your consent, we use Google
+            Analytics 4 (GA4) and privacy-respecting measurement tools to see which guides help
+            most and evaluate our own promotional campaigns. IP anonymization is enabled, ad
+            personalization is turned off, and reader data is <strong>never sold</strong>.
+          </p>
+        </div>
+        <div className="pt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#8A651E]">
+          {onOpenAffiliate && (
+            <button
+              type="button"
+              onClick={onOpenAffiliate}
+              className="underline underline-offset-4 hover:text-[#161B2E] cursor-pointer"
+            >
+              Read Full Affiliate Disclosure
+            </button>
+          )}
+          {onOpenPrivacy && (
+            <button
+              type="button"
+              onClick={onOpenPrivacy}
+              className="underline underline-offset-4 hover:text-[#161B2E] cursor-pointer"
+            >
+              Read Privacy Policy
+            </button>
+          )}
+          {onOpenConsent && (
+            <button
+              type="button"
+              onClick={onOpenConsent}
+              className="underline underline-offset-4 hover:text-[#161B2E] cursor-pointer"
+            >
+              Manage Privacy Choices
+            </button>
+          )}
+          <a
+            href={`mailto:${SITE_CONFIG.contactEmail}`}
+            className="underline underline-offset-4 hover:text-[#161B2E]"
+          >
+            {SITE_CONFIG.contactEmail}
+          </a>
+        </div>
+      </section>
 
       {/* Community CTA with Official Logo */}
       <div className="mt-16 bg-[#111625] text-[#FAF7F2] border border-[#D4B26A]/35 rounded-sm p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-8 celestial-grid-bg">

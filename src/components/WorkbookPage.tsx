@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ChevronDown, ArrowRight, FileText, Download } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
+import { OG_IMAGES } from '../config/ogMeta';
 import { OFFICIAL_LOGO_SRC } from './BrandMark';
-import { SeoHead, buildCanonicalUrl } from './SeoHead';
+import { SeoHead, buildCanonicalUrl, buildAbsoluteImageUrl, buildOrganizationSchema } from './SeoHead';
 import { Breadcrumbs } from './Breadcrumbs';
 import { WorkbookFormCard } from './WorkbookFormCard';
+import { SocialShareBar } from './SocialShareBar';
 
 const CONTENTS = [
   {
@@ -57,7 +59,12 @@ const WORKBOOK_FAQS = [
   },
 ];
 
-export function WorkbookPage() {
+interface WorkbookPageProps {
+  onNotify?: (message: string) => void;
+  onOpenPrivacy?: () => void;
+}
+
+export function WorkbookPage({ onNotify, onOpenPrivacy }: WorkbookPageProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
@@ -66,24 +73,32 @@ export function WorkbookPage() {
         title="Free 2027 Personal Year Numerology Workbook (35-Page PDF) | Spiritual Meaning"
         description="Download our free 35-page fillable and printable 2027 Personal Year Numerology Workbook—covering your 1–9 reading, 12 monthly pages, quarterly check-ins, and sign tracker."
         path={SITE_CONFIG.workbook.slug}
+        ogImage={OG_IMAGES.workbook}
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Free 2027 Workbook', path: SITE_CONFIG.workbook.slug },
         ]}
         schemas={[
           {
-            '@context': 'https://schema.org',
             '@type': 'DigitalDocument',
             name: SITE_CONFIG.workbook.title,
             description: SITE_CONFIG.workbook.subtitle,
             url: buildCanonicalUrl(SITE_CONFIG.workbook.slug),
+            image: buildAbsoluteImageUrl(OG_IMAGES.workbook.assetPath),
             isAccessibleForFree: true,
+            inLanguage: 'en',
             numberOfPages: 35,
             fileFormat: 'application/pdf',
-            publisher: { '@type': 'Organization', name: SITE_CONFIG.brandName },
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'USD',
+              availability: 'https://schema.org/InStock',
+              url: buildCanonicalUrl(SITE_CONFIG.workbook.slug),
+            },
+            publisher: buildOrganizationSchema(),
           },
           {
-            '@context': 'https://schema.org',
             '@type': 'FAQPage',
             mainEntity: WORKBOOK_FAQS.map((faq) => ({
               '@type': 'Question',
@@ -168,7 +183,7 @@ export function WorkbookPage() {
           </ul>
 
           <div className="pt-4 bg-[#F2ECE1] border border-[#DFD5C3] rounded-sm p-6 sm:p-7 space-y-4">
-            <WorkbookFormCard tone="light" />
+            <WorkbookFormCard tone="light" onOpenPrivacy={onOpenPrivacy} />
             <div className="pt-3 border-t border-[#DFD5C3] flex flex-wrap items-center justify-between gap-2 text-xs text-[#5E6C7A]">
               <span>Prefer to download straight away?</span>
               <a
@@ -192,6 +207,15 @@ export function WorkbookPage() {
             </Link>{' '}
             in thirty seconds.
           </p>
+
+          <SocialShareBar
+            title={SITE_CONFIG.workbook.title}
+            description="2027 adds up to 11. Grab this free 35-page fillable & printable Personal Year Numerology Workbook."
+            path={SITE_CONFIG.workbook.slug}
+            imageAssetPath={OG_IMAGES.workbook.assetPath}
+            label="Share this free workbook"
+            onNotify={onNotify}
+          />
         </div>
       </div>
 

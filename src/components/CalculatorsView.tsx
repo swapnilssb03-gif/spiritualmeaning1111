@@ -22,8 +22,15 @@ import {
 import { ANGEL_NUMBERS, getAngelByNumber } from '../data/angelNumbers';
 import { CALCULATORS, getCalculatorBySlug, type CalculatorMeta } from '../data/calculators';
 import { SITE_CONFIG } from '../config/site';
-import { SeoHead, buildCanonicalUrl } from './SeoHead';
+import { OG_IMAGES } from '../config/ogMeta';
+import {
+  SeoHead,
+  buildCanonicalUrl,
+  buildAbsoluteImageUrl,
+  buildOrganizationLogoSchema,
+} from './SeoHead';
 import { Breadcrumbs } from './Breadcrumbs';
+import { SocialShareBar } from './SocialShareBar';
 
 interface SignLogEntry {
   id: string;
@@ -357,16 +364,29 @@ export function CalculatorsView({ onNotify }: CalculatorsViewProps) {
           title="Free Numerology & Sign Calculators | Spiritual Meaning"
           description="Use four free browser-based reflection tools: 2027 Personal Year & Life Path Calculator, Angel Number Decoder & Sign Logger, Name Numerology, and Compatibility."
           path="/calculators/"
+          ogImage={OG_IMAGES.calculators}
           breadcrumbs={[
             { name: 'Home', path: '/' },
             { name: 'Calculators', path: '/calculators/' },
           ]}
           schemas={[
             {
-              '@context': 'https://schema.org',
               '@type': 'CollectionPage',
-              name: 'Spiritual Meaning Calculators',
+              name: 'Free Numerology & Sign Calculators',
+              description:
+                'Four free browser-based reflection tools: 2027 Personal Year & Life Path Calculator, Angel Number Decoder & Sign Logger, Name Numerology, and Compatibility.',
               url: buildCanonicalUrl('/calculators/'),
+              primaryImageOfPage: buildAbsoluteImageUrl(OG_IMAGES.calculators.assetPath),
+              mainEntity: {
+                '@type': 'ItemList',
+                numberOfItems: CALCULATORS.length,
+                itemListElement: CALCULATORS.map((calc, idx) => ({
+                  '@type': 'ListItem',
+                  position: idx + 1,
+                  name: calc.title,
+                  url: buildCanonicalUrl(calc.path),
+                })),
+              },
             },
           ]}
         />
@@ -383,6 +403,17 @@ export function CalculatorsView({ onNotify }: CalculatorsViewProps) {
             Every tool runs privately in your browser with transparent formulas, edge-case notes,
             and zero login required. Select a dedicated calculator below.
           </p>
+          <div className="mt-6">
+            <SocialShareBar
+              title="Free Numerology & Sign Calculators | Spiritual Meaning"
+              description="Four free browser-based tools: 2027 Personal Year & Life Path, Angel Number Decoder, Name Numerology, and Compatibility."
+              path="/calculators/"
+              imageAssetPath={OG_IMAGES.calculators.assetPath}
+              label="Share tools"
+              compact
+              onNotify={onNotify}
+            />
+          </div>
         </div>
 
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-7">
@@ -442,6 +473,8 @@ export function CalculatorsView({ onNotify }: CalculatorsViewProps) {
         title={activeMeta.metaTitle}
         description={activeMeta.metaDescription}
         path={activeMeta.path}
+        ogImage={OG_IMAGES.calculators}
+        ogImageAlt={`${activeMeta.title} — Spiritual Meaning`}
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'Calculators', path: '/calculators/' },
@@ -449,19 +482,28 @@ export function CalculatorsView({ onNotify }: CalculatorsViewProps) {
         ]}
         schemas={[
           {
-            '@context': 'https://schema.org',
             '@type': 'WebApplication',
             name: activeMeta.title,
             url: buildCanonicalUrl(activeMeta.path),
+            image: buildAbsoluteImageUrl(OG_IMAGES.calculators.assetPath),
             applicationCategory: 'LifestyleApplication',
-            operatingSystem: 'Any',
+            operatingSystem: 'All',
+            browserRequirements: 'Requires JavaScript',
+            inLanguage: 'en',
+            isAccessibleForFree: true,
             description: activeMeta.metaDescription,
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+            publisher: {
+              '@type': 'Organization',
+              name: SITE_CONFIG.brandName,
+              logo: buildOrganizationLogoSchema(),
+            },
           },
           {
-            '@context': 'https://schema.org',
             '@type': 'HowTo',
             name: activeMeta.formulaHeading,
+            description: activeMeta.summary,
+            totalTime: 'PT1M',
             step: activeMeta.formulaSteps.map((step, i) => ({
               '@type': 'HowToStep',
               position: i + 1,
@@ -469,7 +511,6 @@ export function CalculatorsView({ onNotify }: CalculatorsViewProps) {
             })),
           },
           {
-            '@context': 'https://schema.org',
             '@type': 'FAQPage',
             mainEntity: activeMeta.faqs.map((faq) => ({
               '@type': 'Question',
@@ -517,6 +558,28 @@ export function CalculatorsView({ onNotify }: CalculatorsViewProps) {
               </Link>
             );
           })}
+        </div>
+
+        <div className="mt-5">
+          <SocialShareBar
+            title={activeMeta.title}
+            description={
+              activeMeta.id === 'life-path' && lifePathResult
+                ? `My Life Path is ${lifePathResult.lifePath.value} (${lifePathResult.meaning.archetype}) and my ${lifePathResult.personalYearTarget} Personal Year is ${lifePathResult.personalYear}.`
+                : activeMeta.id === 'angel-decoder' && cleanedAngel
+                  ? `Decoding angel number ${cleanedAngel} on Spiritual Meaning.`
+                  : activeMeta.id === 'name-vibration' && nameResult && inputs.nameInput.trim()
+                    ? `"${inputs.nameInput.trim()}" reduces to ${nameResult.pythagorean.reduced.value} (Pythagorean) on Spiritual Meaning.`
+                    : activeMeta.id === 'compatibility' && compatResult
+                      ? `Life Path ${compatResult.personA.lifePath.value} & ${compatResult.personB.lifePath.value}: ${compatResult.score}% symbolic harmony.`
+                      : activeMeta.summary
+            }
+            path={activeMeta.path}
+            imageAssetPath={OG_IMAGES.calculators.assetPath}
+            label="Share calculator"
+            compact
+            onNotify={onNotify}
+          />
         </div>
       </div>
 

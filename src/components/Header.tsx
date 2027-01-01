@@ -8,7 +8,6 @@ const NAV_LINKS = [
   { label: 'Calculators', to: '/calculators/' },
   { label: 'Angel Numbers', to: '/angel-numbers/' },
   { label: 'Dream Dictionary', to: '/dream-dictionary/' },
-  { label: 'Videos', to: '/videos/' },
   { label: 'About', to: '/about/' },
 ];
 
@@ -58,8 +57,16 @@ export function Header() {
           <Link
             to={SITE_CONFIG.workbook.slug}
             onClick={() => setMobileOpen(false)}
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold tracking-wide text-[#FAF7F2] bg-[#161B2E] hover:bg-[#232B45] transition-colors whitespace-nowrap shrink-0 rounded-sm border border-[#161B2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B88E3A]"
+            className="relative hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold tracking-wide text-[#FAF7F2] bg-[#161B2E] hover:bg-[#232B45] transition-colors whitespace-nowrap shrink-0 rounded-sm border border-[#161B2E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B88E3A]"
           >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="glowing-nav-star absolute -top-2 -right-2 w-4 h-4 text-[#E5C989] pointer-events-none"
+              fill="currentColor"
+            >
+              <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z" />
+            </svg>
             {SITE_CONFIG.workbook.shortTitle}
           </Link>
 
@@ -100,8 +107,16 @@ export function Header() {
             <Link
               to={SITE_CONFIG.workbook.slug}
               onClick={() => setMobileOpen(false)}
-              className="block w-full text-center py-3 px-4 text-sm font-semibold text-[#FAF7F2] bg-[#161B2E] hover:bg-[#232B45] rounded-sm transition-colors"
+              className="relative block w-full text-center py-3 px-4 text-sm font-semibold text-[#FAF7F2] bg-[#161B2E] hover:bg-[#232B45] rounded-sm transition-colors"
             >
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="glowing-nav-star absolute -top-2 right-2 w-4 h-4 text-[#E5C989] pointer-events-none"
+                fill="currentColor"
+              >
+                <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z" />
+              </svg>
               {SITE_CONFIG.workbook.shortTitle}
             </Link>
           </div>

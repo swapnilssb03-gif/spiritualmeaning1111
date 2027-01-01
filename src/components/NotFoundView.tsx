@@ -9,6 +9,7 @@ export function NotFoundView() {
         title="Page Not Found | Spiritual Meaning"
         description="This page could not be found. Return home or browse our free angel number guides, dream dictionary, and numerology calculators."
         path="/404/"
+        noindex
       />
       <p className="font-editorial text-7xl text-[#8A651E] tabular-nums">404</p>
       <h1 className="mt-4 font-editorial text-4xl text-[#161B2E]">This Path Wasn&apos;t Found</h1>

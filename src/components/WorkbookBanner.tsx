@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 import { WorkbookFormCard } from './WorkbookFormCard';
 
-export function WorkbookBanner() {
+export function WorkbookBanner({ onOpenPrivacy }: { onOpenPrivacy?: () => void }) {
   return (
     <section className="relative bg-[#111625] text-[#FAF7F2] celestial-grid-bg border-y border-[#D4B26A]/25">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
@@ -27,7 +27,7 @@ export function WorkbookBanner() {
             </Link>
           </div>
           <div className="lg:col-span-6">
-            <WorkbookFormCard tone="dark" />
+            <WorkbookFormCard tone="dark" onOpenPrivacy={onOpenPrivacy} />
           </div>
         </div>
       </div>

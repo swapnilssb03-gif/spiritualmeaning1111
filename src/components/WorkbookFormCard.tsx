@@ -3,6 +3,7 @@ import { Check, Download, ArrowRight } from 'lucide-react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { SITE_CONFIG } from '../config/site';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { trackEvent } from '../lib/analytics';
 
 const STORAGE_KEY = 'spiritual_meaning_workbook_signup_v1';
 
@@ -191,14 +192,22 @@ function downloadStarterChecklist(firstName: string) {
   URL.revokeObjectURL(url);
 }
 
-export function WorkbookFormCard({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
+interface WorkbookFormCardProps {
+  tone?: 'dark' | 'light';
+  idPrefix?: string;
+  onOpenPrivacy?: () => void;
+}
+
+export function WorkbookFormCard({ tone = 'dark', idPrefix, onOpenPrivacy }: WorkbookFormCardProps) {
   const [firstName, setFirstName] = useState('');
   const [email, setEmail] = useState('');
+  const [consent, setConsent] = useState(false);
   const [honeypot, setHoneypot] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [saved, setSaved] = useState<SavedSignup | null>(null);
   const downloadLoggedRef = useRef(false);
+  const fieldKey = idPrefix || tone;
 
   useEffect(() => {
     try {
@@ -225,6 +234,10 @@ export function WorkbookFormCard({ tone = 'dark' }: { tone?: 'dark' | 'light' })
       setError('Please enter a valid email address.');
       return;
     }
+    if (!consent) {
+      setError('Please check the consent box to download the free workbook.');
+      return;
+    }
 
     setError('');
     setSubmitting(true);
@@ -237,6 +250,7 @@ export function WorkbookFormCard({ tone = 'dark' }: { tone?: 'dark' | 'light' })
           // Optional secondary webhook failure should not block the reader's PDF.
         });
       }
+      trackEvent('workbook_signup', { source_page: payload.sourcePage });
       const record = { firstName: cleanName, email: cleanEmail };
       downloadLoggedRef.current = false;
       setSaved(record);
@@ -253,6 +267,7 @@ export function WorkbookFormCard({ tone = 'dark' }: { tone?: 'dark' | 'light' })
   };
 
   const handlePdfDownloadClick = () => {
+    trackEvent('pdf_download', { resource: '2027_personal_year_workbook' });
     if (!saved || !SITE_CONFIG.workbook.formEndpoint || downloadLoggedRef.current) {
       return;
     }
@@ -346,9 +361,9 @@ export function WorkbookFormCard({ tone = 'dark' }: { tone?: 'dark' | 'light' })
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-3 text-left">
       <div className="sr-only" aria-hidden="true">
-        <label htmlFor={`wb-website-${tone}`}>Website</label>
+        <label htmlFor={`wb-website-${fieldKey}`}>Website</label>
         <input
-          id={`wb-website-${tone}`}
+          id={`wb-website-${fieldKey}`}
           type="text"
           tabIndex={-1}
           autoComplete="off"
@@ -360,13 +375,13 @@ export function WorkbookFormCard({ tone = 'dark' }: { tone?: 'dark' | 'light' })
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label
-            htmlFor={`wb-name-${tone}`}
+            htmlFor={`wb-name-${fieldKey}`}
             className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#D6DAE2]' : 'text-[#2A2F3D]'}`}
           >
             First Name
           </label>
           <input
-            id={`wb-name-${tone}`}
+            id={`wb-name-${fieldKey}`}
             type="text"
             value={firstName}
             onChange={(e) => {
@@ -380,13 +395,13 @@ export function WorkbookFormCard({ tone = 'dark' }: { tone?: 'dark' | 'light' })
         </div>
         <div>
           <label
-            htmlFor={`wb-email-${tone}`}
+            htmlFor={`wb-email-${fieldKey}`}
             className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#D6DAE2]' : 'text-[#2A2F3D]'}`}
           >
             Email Address
           </label>
           <input
-            id={`wb-email-${tone}`}
+            id={`wb-email-${fieldKey}`}
             type="email"
             value={email}
             onChange={(e) => {
@@ -399,6 +414,45 @@ export function WorkbookFormCard({ tone = 'dark' }: { tone?: 'dark' | 'light' })
           />
         </div>
       </div>
+
+      <label
+        htmlFor={`wb-consent-${fieldKey}`}
+        className={`flex items-start gap-2.5 pt-0.5 text-xs leading-relaxed cursor-pointer ${
+          isDark ? 'text-[#C9CDD6]' : 'text-[#2A2F3D]'
+        }`}
+      >
+        <input
+          id={`wb-consent-${fieldKey}`}
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => {
+            setConsent(e.target.checked);
+            if (error) setError('');
+          }}
+          className="mt-0.5 w-4 h-4 rounded-sm border-[#C9BCA6] accent-[#B88E3A] shrink-0 cursor-pointer"
+        />
+        <span>
+          I agree to receive the free 2027 Workbook and occasional Spiritual Meaning updates or
+          promotional notes (never sold, unsubscribe anytime), and I accept the{' '}
+          {onOpenPrivacy ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenPrivacy();
+              }}
+              className={`underline underline-offset-2 font-medium cursor-pointer ${
+                isDark ? 'text-[#D4B26A] hover:text-[#E5C989]' : 'text-[#8A651E] hover:text-[#161B2E]'
+              }`}
+            >
+              Privacy Policy
+            </button>
+          ) : (
+            <span className="font-medium">Privacy Policy</span>
+          )}
+          .
+        </span>
+      </label>
 
       <button
         type="submit"
