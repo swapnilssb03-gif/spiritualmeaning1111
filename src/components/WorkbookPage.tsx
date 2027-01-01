@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronDown, ArrowRight, FileText, Download } from 'lucide-react';
+import { Check, ChevronDown, ArrowRight } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 import { OG_IMAGES } from '../config/ogMeta';
 import { OFFICIAL_LOGO_SRC } from './BrandMark';
@@ -146,15 +146,7 @@ export function WorkbookPage({ onNotify, onOpenPrivacy }: WorkbookPageProps) {
 
           <div className="max-w-md mx-auto lg:mx-0 flex items-center justify-between text-xs text-[#5E6C7A] px-1">
             <span>35 pages · Fillable &amp; printable PDF</span>
-            <a
-              href={SITE_CONFIG.workbook.directPdfUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#8A651E] hover:text-[#161B2E]"
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>Preview PDF</span>
-            </a>
+            <span>Unlocked after free signup</span>
           </div>
         </div>
 
@@ -182,19 +174,11 @@ export function WorkbookPage({ onNotify, onOpenPrivacy }: WorkbookPageProps) {
             ))}
           </ul>
 
-          <div className="pt-4 bg-[#F2ECE1] border border-[#DFD5C3] rounded-sm p-6 sm:p-7 space-y-4">
+          <div className="pt-4 bg-[#F2ECE1] border border-[#DFD5C3] rounded-sm p-6 sm:p-7 space-y-3">
             <WorkbookFormCard tone="light" onOpenPrivacy={onOpenPrivacy} />
-            <div className="pt-3 border-t border-[#DFD5C3] flex flex-wrap items-center justify-between gap-2 text-xs text-[#5E6C7A]">
-              <span>Prefer to download straight away?</span>
-              <a
-                href={SITE_CONFIG.workbook.directPdfUrl}
-                download="2027-Personal-Year-Numerology-Workbook.pdf"
-                className="inline-flex items-center gap-1.5 font-semibold text-[#161B2E] hover:text-[#8A651E]"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Direct PDF Download</span>
-              </a>
-            </div>
+            <p className="pt-3 border-t border-[#DFD5C3] text-xs text-[#5E6C7A]">
+              Enter your first name and email above to unlock instant download and full PDF preview.
+            </p>
           </div>
 
           <p className="text-xs text-[#5E6C7A]">
