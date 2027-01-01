@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "WorkbookLead": {
+      "title": "Workbook Lead",
+      "description": "Public reader submission requesting the Free 2027 Personal Year Numerology Workbook, stored for owner-only Google Sheets sync and Gmail delivery.",
+      "type": "object",
+      "properties": {
+        "firstName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Reader first name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 254,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Reader email address (PII — owner-read only)."
+        },
+        "time": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Formatted local time when the reader requested the workbook."
+        },
+        "day": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Day of week (e.g. Friday)."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Local calendar date (YYYY-MM-DD)."
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "IANA timezone name."
+        },
+        "sourcePage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Site path where the workbook form was submitted."
+        },
+        "pdfDownloaded": {
+          "type": "boolean",
+          "description": "Whether the reader downloaded the PDF."
+        },
+        "syncedToSheet": {
+          "type": "boolean",
+          "description": "Whether this row has been appended to the owner's Google Sheet."
+        },
+        "emailSent": {
+          "type": "boolean",
+          "description": "Whether the welcome email was sent via Gmail."
+        },
+        "emailSentAt": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO timestamp when welcome email was sent (empty string if unsent)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "firstName",
+        "email",
+        "time",
+        "day",
+        "date",
+        "timezone",
+        "sourcePage",
+        "pdfDownloaded",
+        "syncedToSheet",
+        "emailSent",
+        "emailSentAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceSettings": {
+      "title": "Workspace Settings",
+      "description": "Owner-only Google Sheet connection metadata for syncing workbook downloads.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the owner."
+        },
+        "spreadsheetId": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Connected Google Spreadsheet ID."
+        },
+        "spreadsheetUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Direct URL to open the Google Sheet in Drive."
+        },
+        "spreadsheetTitle": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Display title of the Google Sheet."
+        },
+        "sheetName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Target tab name inside the Google Sheet."
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO timestamp of last Google Sheets sync."
+        },
+        "autoNotifyOwner": {
+          "type": "boolean",
+          "description": "Whether to send an owner summary email when emailing readers."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "spreadsheetId",
+        "spreadsheetUrl",
+        "spreadsheetTitle",
+        "sheetName",
+        "lastSyncedAt",
+        "autoNotifyOwner",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/workbookLeads/{leadId}": {
+      "schema": {
+        "$ref": "#/entities/WorkbookLead"
+      },
+      "description": "Public write-only workbook signup leads; strictly owner-only read, list, update, and delete."
+    },
+    "/workspaceSettings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/WorkspaceSettings"
+      },
+      "description": "Owner-only Google Sheets integration metadata."
+    }
+  }
+}
