@@ -11,8 +11,8 @@ export const SITE_CONFIG = {
   tagline: 'Decode Your Dreams, Angel Numbers & Divine Signs',
   mission:
     "At Spiritual Meaning, we dive deep into the spiritual meanings behind dreams, angel numbers, and divine messages. Whether you're curious about the hidden symbolism in your dreams or seeking guidance from angel numbers, we’re here to decode these signs and help you align with your higher purpose.",
-  // Update this canonical origin once your custom domain or GitHub Pages URL is live.
-  siteUrl: (import.meta.env.VITE_SITE_URL || 'https://spiritualmeaning.example').replace(/\/+$/, ''),
+  // Canonical custom domain for SEO, OpenGraph, and structured data.
+  siteUrl: (import.meta.env.VITE_SITE_URL || 'https://spiritualmeaning.info').replace(/\/+$/, ''),
   youtubeUrl: 'https://www.youtube.com/@spiritualmeaning1111/',
   youtubeHandle: '@spiritualmeaning1111',
   instagramUrl: 'https://www.instagram.com/spiritualmeaning1111/',

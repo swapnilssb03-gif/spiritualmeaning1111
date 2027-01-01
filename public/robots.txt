@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://spiritualmeaning.example/sitemap.xml
+Sitemap: https://spiritualmeaning.info/sitemap.xml

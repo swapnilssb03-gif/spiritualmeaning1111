@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 
-const siteUrl = (process.env.VITE_SITE_URL || 'https://spiritualmeaning.example').replace(/\/+$/, '');
+const siteUrl = (process.env.VITE_SITE_URL || 'https://spiritualmeaning.info').replace(/\/+$/, '');
 const lastmod = new Date().toISOString().slice(0, 10);
 
 function extractSlugsFromDir(relativeDir, pattern) {

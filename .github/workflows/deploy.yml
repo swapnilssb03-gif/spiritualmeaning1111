@@ -35,8 +35,8 @@ jobs:
 
       - name: Build production bundle
         env:
-          VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH || steps.pages.outputs.base_path || '/spiritualmeaning1111/' }}
-          VITE_SITE_URL: ${{ vars.VITE_SITE_URL || steps.pages.outputs.base_url || 'https://swapnilssb03-gif.github.io/spiritualmeaning1111' }}
+          VITE_BASE_PATH: '/'
+          VITE_SITE_URL: 'https://spiritualmeaning.info'
           VITE_WORKBOOK_SCRIPT_URL: ${{ vars.VITE_WORKBOOK_SCRIPT_URL || '' }}
         run: npm run build
 
