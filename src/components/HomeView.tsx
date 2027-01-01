@@ -16,7 +16,7 @@ import { DREAM_SYMBOLS } from '../data/dreamSymbols';
 import { CALCULATORS } from '../data/calculators';
 import { VIDEOS, CHANNEL_URL } from '../data/videos';
 import { FAQS } from '../data/faqs';
-import { SITE_CONFIG } from '../config/site';
+import { SITE_CONFIG, withBase } from '../config/site';
 import { SeoHead, buildCanonicalUrl } from './SeoHead';
 import { WorkbookBanner } from './WorkbookBanner';
 
@@ -182,7 +182,7 @@ export function HomeView() {
             <div className="lg:col-span-5 flex">
               <div className="w-full aspect-[4/3] sm:aspect-[3/4] lg:aspect-auto lg:h-full max-h-[540px] rounded-sm overflow-hidden border border-[#D4B26A]/35 bg-[#0D121F]">
                 <img
-                  src="/src/assets/images/hero_celestial_arch_1798722153836.jpg"
+                  src={withBase('src/assets/images/hero_celestial_arch_1798722153836.jpg')}
                   alt="Antique brass armillary sphere and carved alabaster moon resting on dark slate"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"

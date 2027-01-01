@@ -1,14 +1,22 @@
+export function withBase(assetPath: string): string {
+  if (/^https?:\/\//i.test(assetPath)) return assetPath;
+  const base = import.meta.env.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  const cleanAsset = assetPath.replace(/^\/+/, '');
+  return `${normalizedBase}${cleanAsset}`;
+}
+
 export const SITE_CONFIG = {
   brandName: 'Spiritual Meaning',
   tagline: 'Decode Your Dreams, Angel Numbers & Divine Signs',
   mission:
     "At Spiritual Meaning, we dive deep into the spiritual meanings behind dreams, angel numbers, and divine messages. Whether you're curious about the hidden symbolism in your dreams or seeking guidance from angel numbers, we’re here to decode these signs and help you align with your higher purpose.",
   // Update this canonical origin once your custom domain or GitHub Pages URL is live.
-  siteUrl: 'https://spiritualmeaning.example',
+  siteUrl: (import.meta.env.VITE_SITE_URL || 'https://spiritualmeaning.example').replace(/\/+$/, ''),
   youtubeUrl: 'https://www.youtube.com/@spiritualmeaning1111/',
   youtubeHandle: '@spiritualmeaning1111',
   instagramUrl: 'https://www.instagram.com/spiritualmeaning1111/',
-  logoPath: '/assets/aistudio/spiritual-meaning-transparent-logo_fc106dea.png',
+  logoPath: withBase('assets/aistudio/spiritual-meaning-transparent-logo_fc106dea.png'),
   defaultModifiedDate: '2026-12-31',
   defaultPublishedDate: '2026-01-15',
   workbook: {
@@ -20,7 +28,7 @@ export const SITE_CONFIG = {
     // Google Apps Script Web App URL (see google-apps-script/SETUP.md).
     // Set VITE_WORKBOOK_SCRIPT_URL in your environment or paste the /exec URL here.
     formEndpoint: (import.meta.env.VITE_WORKBOOK_SCRIPT_URL || '').trim(),
-    directPdfUrl: '/assets/aistudio/2027-Personal-Year-Numerology-Workbook_2295b551.pdf',
+    directPdfUrl: withBase('assets/aistudio/2027-Personal-Year-Numerology-Workbook_2295b551.pdf'),
     pagesEstimate: '35-page fillable PDF',
     format: 'Fillable & Print-Ready PDF (35 pages)',
   },

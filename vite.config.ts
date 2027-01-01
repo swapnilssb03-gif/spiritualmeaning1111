@@ -4,15 +4,24 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+function normalizeBasePath(raw?: string): string {
+  const trimmed = (raw || '/').trim();
+  if (!trimmed || trimmed === '/') return '/';
+  const withLeading = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+}
+
 export default defineConfig(() => {
+  const base = normalizeBasePath(process.env.VITE_BASE_PATH);
+  const pathSegmentsToKeep = base === '/' ? 0 : base.split('/').filter(Boolean).length;
+
   return {
-    base: process.env.VITE_BASE_PATH || '/',
+    base,
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies src/assets into dist/ and aligns dist/404.html subpath depth
+      // so clean BrowserRouter URLs and images work on GitHub Pages subpaths.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -25,6 +34,15 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          const notFoundPath = path.resolve(distDir, '404.html');
+          if (fs.existsSync(notFoundPath)) {
+            const html = fs.readFileSync(notFoundPath, 'utf8');
+            const updated = html.replace(
+              /var pathSegmentsToKeep\s*=\s*\d+;/,
+              `var pathSegmentsToKeep = ${pathSegmentsToKeep};`
+            );
+            fs.writeFileSync(notFoundPath, updated, 'utf8');
           }
         },
       },

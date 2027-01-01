@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight } from 'lucide-react';
-import { SITE_CONFIG } from '../config/site';
+import { SITE_CONFIG, withBase } from '../config/site';
 import { OFFICIAL_LOGO_SRC } from './BrandMark';
 import { SeoHead } from './SeoHead';
 import { Breadcrumbs } from './Breadcrumbs';
@@ -51,7 +51,7 @@ export function AboutView() {
 
       <div className="mt-10 aspect-[16/9] w-full overflow-hidden rounded-sm border border-[#DFD5C3] bg-[#F2ECE1]">
         <img
-          src="/src/assets/images/about_sanctuary_desk_1798722155798.jpg"
+          src={withBase('src/assets/images/about_sanctuary_desk_1798722155798.jpg')}
           alt="Quiet pale oak reading desk with linen notebooks and morning window light"
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover"

@@ -1,4 +1,6 @@
-export const OFFICIAL_LOGO_SRC = '/assets/aistudio/spiritual-meaning-transparent-logo_fc106dea.png';
+import { SITE_CONFIG } from '../config/site';
+
+export const OFFICIAL_LOGO_SRC = SITE_CONFIG.logoPath;
 
 export function BrandMark({
   className = 'w-9 h-9',
