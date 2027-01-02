@@ -9,7 +9,7 @@ import {
 } from '../data/angelNumbers';
 import { getDreamBySlug } from '../data/dreamSymbols';
 import { getCalculatorBySlug } from '../data/calculators';
-import { SITE_CONFIG } from '../config/site';
+import { SITE_CONFIG, withBase } from '../config/site';
 import { OG_IMAGES } from '../config/ogMeta';
 import {
   SeoHead,
@@ -19,6 +19,7 @@ import {
 } from './SeoHead';
 import { Breadcrumbs } from './Breadcrumbs';
 import { SocialShareBar } from './SocialShareBar';
+import { DreamSymbolMedallion } from './DreamSymbolIcon';
 
 interface AngelNumbersViewProps {
   onNotify?: (message: string) => void;
@@ -31,6 +32,14 @@ export function AngelNumbersView({ onNotify }: AngelNumbersViewProps) {
   const [category, setCategory] = useState<AngelCategory | 'All'>('All');
 
   const entry = slug ? getAngelBySlug(slug) : undefined;
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: ANGEL_NUMBERS.length };
+    for (const a of ANGEL_NUMBERS) {
+      counts[a.category] = (counts[a.category] || 0) + 1;
+    }
+    return counts;
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -145,10 +154,34 @@ export function AngelNumbersView({ onNotify }: AngelNumbersViewProps) {
               onNotify={onNotify}
             />
           </div>
+
+          <nav
+            aria-label="Article sections"
+            className="mt-6 pt-4 border-t border-[#DFD5C3]/70 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#5E6C7A]"
+          >
+            <span className="font-semibold text-[#161B2E] whitespace-nowrap">Jump to:</span>
+            {[
+              { href: '#angel-meaning', label: 'Quick Answer' },
+              { href: '#angel-glance', label: 'At a Glance' },
+              { href: '#angel-roots', label: 'Roots' },
+              { href: '#angel-life', label: 'Real Life' },
+              { href: '#angel-scenarios', label: 'Scenarios' },
+              { href: '#angel-myths', label: 'Myths' },
+              { href: '#angel-faqs', label: 'FAQs' },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="hover:text-[#8A651E] underline-offset-4 hover:underline whitespace-nowrap transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
         </header>
 
         {/* 1. Direct Answer Box (AEO Snippet Target) */}
-        <section className="mt-8 bg-[#F2ECE1] border border-[#DFD5C3] rounded-sm p-6 sm:p-8">
+        <section id="angel-meaning" className="scroll-mt-24 mt-8 bg-[#F2ECE1] border border-[#DFD5C3] rounded-sm p-6 sm:p-8">
           <h2 className="text-xs font-semibold tracking-[0.18em] uppercase text-[#8A651E] mb-2">
             What Does Angel Number {entry.number} Mean Spiritually?
           </h2>
@@ -159,7 +192,7 @@ export function AngelNumbersView({ onNotify }: AngelNumbersViewProps) {
         </section>
 
         {/* 2. At-a-Glance Entity Table (GEO Extraction Target) */}
-        <section className="mt-8" aria-labelledby="angel-entity-heading">
+        <section id="angel-glance" className="scroll-mt-24 mt-8" aria-labelledby="angel-entity-heading">
           <h2 id="angel-entity-heading" className="text-xs font-semibold tracking-[0.18em] uppercase text-[#8A651E] mb-3">
             Angel Number {entry.number} At a Glance
           </h2>
@@ -215,7 +248,7 @@ export function AngelNumbersView({ onNotify }: AngelNumbersViewProps) {
 
         <div className="mt-12 space-y-12 max-w-prose">
           {/* 4. Historical & Psychological Roots */}
-          <section className="space-y-4">
+          <section id="angel-roots" className="scroll-mt-24 space-y-4">
             <h2 className="font-editorial text-3xl text-[#161B2E]">
               What Are the Historical &amp; Psychological Roots of {entry.number}?
             </h2>
@@ -238,7 +271,7 @@ export function AngelNumbersView({ onNotify }: AngelNumbersViewProps) {
           </section>
 
           {/* 5. Nuanced Life Interpretations */}
-          <section className="space-y-6 pt-8 border-t border-[#DFD5C3]">
+          <section id="angel-life" className="scroll-mt-24 space-y-6 pt-8 border-t border-[#DFD5C3]">
             <h2 className="font-editorial text-3xl text-[#161B2E]">
               How Does {entry.number} Apply Across Real Life?
             </h2>
@@ -269,7 +302,7 @@ export function AngelNumbersView({ onNotify }: AngelNumbersViewProps) {
           </section>
 
           {/* 6. Real-World Scenarios */}
-          <section className="space-y-5 pt-8 border-t border-[#DFD5C3]">
+          <section id="angel-scenarios" className="scroll-mt-24 space-y-5 pt-8 border-t border-[#DFD5C3]">
             <h2 className="font-editorial text-3xl text-[#161B2E]">
               Where Might You Encounter {entry.number}—and Why Context Matters
             </h2>
@@ -284,7 +317,7 @@ export function AngelNumbersView({ onNotify }: AngelNumbersViewProps) {
           </section>
 
           {/* 7. Myths vs Grounded Truths */}
-          <section className="space-y-5 pt-8 border-t border-[#DFD5C3]">
+          <section id="angel-myths" className="scroll-mt-24 space-y-5 pt-8 border-t border-[#DFD5C3]">
             <h2 className="font-editorial text-3xl text-[#161B2E]">
               Common Misconceptions vs. Grounded Truth
             </h2>
@@ -321,7 +354,7 @@ export function AngelNumbersView({ onNotify }: AngelNumbersViewProps) {
           </section>
 
           {/* 9. Unique FAQs */}
-          <section className="pt-4">
+          <section id="angel-faqs" className="scroll-mt-24 pt-4">
             <h2 className="font-editorial text-3xl text-[#161B2E] mb-5">
               Frequently Asked Questions About {entry.number}
             </h2>
@@ -384,12 +417,13 @@ export function AngelNumbersView({ onNotify }: AngelNumbersViewProps) {
             </div>
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A651E] mb-3">Cross-Hub Dream Symbols</p>
-              <ul className="space-y-2.5">
+              <ul className="space-y-3">
                 {relatedDreams.map((d) => (
                   <li key={d.slug}>
-                    <Link to={`/dream-dictionary/${d.slug}/`} className="inline-flex items-center gap-1.5 text-[#161B2E] hover:text-[#8A651E] font-medium">
+                    <Link to={`/dream-dictionary/${d.slug}/`} className="group inline-flex items-center gap-2.5 text-[#161B2E] hover:text-[#8A651E] font-medium transition-colors">
+                      <DreamSymbolMedallion slug={d.slug} size="sm" />
                       <span>{d.symbol} Dream Meaning</span>
-                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0 group-hover:translate-x-0.5 transition-transform" />
                     </Link>
                   </li>
                 ))}
@@ -448,38 +482,55 @@ export function AngelNumbersView({ onNotify }: AngelNumbersViewProps) {
       />
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Angel Numbers' }]} />
 
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-[#DFD5C3]">
-        <div className="max-w-2xl">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center pb-10 border-b border-[#DFD5C3]">
+        <div className="lg:col-span-7">
           <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#8A651E] mb-3">
             Editorial Index · {ANGEL_NUMBERS.length} Deep Guides
           </p>
           <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-[#161B2E] leading-[1.08]">
             Angel Numbers Library
           </h1>
-          <p className="mt-4 text-base text-[#5E6C7A] leading-relaxed">
+          <p className="mt-4 text-base text-[#5E6C7A] leading-relaxed max-w-2xl">
             Substantive guides blending classical digit reduction, attention psychology,
             real-world scenarios, and reflection protocols—never shallow one-line claims.
           </p>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <Link
+              to="/calculators/angel-number-decoder/"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold bg-[#161B2E] text-[#FAF7F2] hover:bg-[#232B45] rounded-sm transition-colors whitespace-nowrap shrink-0"
+            >
+              <Calculator className="w-4 h-4" />
+              <span>Decode Custom Number</span>
+            </Link>
+          </div>
+          <div className="mt-5">
+            <SocialShareBar
+              title="50 Angel Numbers Library (000–9999) | Spiritual Meaning"
+              description="Browse 50 research-informed guides for repeating numbers, mirror clock hours, and master sequences."
+              path="/angel-numbers/"
+              imageAssetPath={OG_IMAGES.angelNumbers.assetPath}
+              label="Share library"
+              compact
+              onNotify={onNotify}
+            />
+          </div>
         </div>
-        <Link
-          to="/calculators/angel-number-decoder/"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold bg-[#161B2E] text-[#FAF7F2] hover:bg-[#232B45] rounded-sm transition-colors whitespace-nowrap shrink-0"
-        >
-          <Calculator className="w-4 h-4" />
-          <span>Decode Custom Number</span>
-        </Link>
-      </div>
 
-      <div className="mt-6">
-        <SocialShareBar
-          title="50 Angel Numbers Library (000–9999) | Spiritual Meaning"
-          description="Browse 50 research-informed guides for repeating numbers, mirror clock hours, and master sequences."
-          path="/angel-numbers/"
-          imageAssetPath={OG_IMAGES.angelNumbers.assetPath}
-          label="Share library"
-          compact
-          onNotify={onNotify}
-        />
+        <figure className="lg:col-span-5">
+          <div className="aspect-[16/9] w-full overflow-hidden rounded-sm border border-[#DFD5C3] bg-[#F2ECE1]">
+            <img
+              src={withBase(OG_IMAGES.angelNumbers.assetPath)}
+              alt={OG_IMAGES.angelNumbers.alt}
+              width={OG_IMAGES.angelNumbers.width}
+              height={OG_IMAGES.angelNumbers.height}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <figcaption className="mt-2 font-editorial text-xs italic text-[#5E6C7A]">
+            Triple digits, master sequences, mirror clock hours, and compound codes.
+          </figcaption>
+        </figure>
       </div>
 
       <div className="mt-8 space-y-5">
@@ -497,20 +548,26 @@ export function AngelNumbersView({ onNotify }: AngelNumbersViewProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {(['All', ...ANGEL_CATEGORIES] as const).map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategory(cat)}
-              className={`px-3.5 py-2 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                category === cat
-                  ? 'bg-[#161B2E] border-[#161B2E] text-[#FAF7F2]'
-                  : 'bg-[#FAF7F2] border-[#DFD5C3] text-[#2A2F3D] hover:border-[#8A651E]'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+          {(['All', ...ANGEL_CATEGORIES] as const).map((cat) => {
+            const active = category === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategory(cat)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  active
+                    ? 'bg-[#161B2E] border-[#161B2E] text-[#FAF7F2]'
+                    : 'bg-[#FAF7F2] border-[#DFD5C3] text-[#2A2F3D] hover:border-[#8A651E]'
+                }`}
+              >
+                <span>{cat}</span>
+                <span className={`tabular-nums ${active ? 'text-[#D4B26A]' : 'text-[#5E6C7A]'}`}>
+                  {categoryCounts[cat] ?? 0}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

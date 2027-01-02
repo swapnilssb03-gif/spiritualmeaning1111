@@ -19,6 +19,7 @@ import { OG_IMAGES } from '../config/ogMeta';
 import { SeoHead, buildCanonicalUrl, buildOrganizationSchema, buildAbsoluteImageUrl } from './SeoHead';
 import { WorkbookBanner } from './WorkbookBanner';
 import { SocialShareBar } from './SocialShareBar';
+import { DreamSymbolMedallion } from './DreamSymbolIcon';
 
 const TOOL_ICONS = {
   'life-path': Compass,
@@ -217,6 +218,68 @@ export function HomeView({ onNotify, onOpenPrivacy }: HomeViewProps) {
         </div>
       </section>
 
+      {/* 2B. VISUAL LIBRARY DOORWAYS (CRO + Visual Rhythm) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              to: '/dream-dictionary/',
+              kicker: `${DREAM_SYMBOLS.length} Illustrated Guides`,
+              title: 'Dream Dictionary',
+              caption: 'Animals, nature, places, and recurring human symbols with psychology & prompts.',
+              image: OG_IMAGES.dreamDictionary,
+            },
+            {
+              to: '/angel-numbers/',
+              kicker: `${ANGEL_NUMBERS.length} Sequence Guides`,
+              title: 'Angel Numbers Library',
+              caption: 'Triple digits, master sequences, and mirror hours with grounded context.',
+              image: OG_IMAGES.angelNumbers,
+            },
+            {
+              to: '/calculators/',
+              kicker: `${CALCULATORS.length} Free Tools`,
+              title: 'Numerology Calculators',
+              caption: '2027 Personal Year, Life Path, Angel Decoder, Name & Compatibility.',
+              image: OG_IMAGES.calculators,
+            },
+          ].map((hub) => (
+            <Link
+              key={hub.to}
+              to={hub.to}
+              className="group bg-[#FAF7F2] border border-[#DFD5C3] hover:border-[#B88E3A] rounded-sm overflow-hidden flex flex-col transition-colors"
+            >
+              <div className="aspect-[16/9] w-full overflow-hidden bg-[#111625]">
+                <img
+                  src={withBase(hub.image.assetPath)}
+                  alt={hub.image.alt}
+                  width={hub.image.width}
+                  height={hub.image.height}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                />
+              </div>
+              <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#8A651E] tabular-nums">
+                    {hub.kicker}
+                  </p>
+                  <h2 className="mt-1 font-editorial text-2xl font-medium text-[#161B2E] group-hover:text-[#8A651E] transition-colors">
+                    {hub.title}
+                  </h2>
+                  <p className="mt-1.5 text-sm text-[#5E6C7A] leading-relaxed">{hub.caption}</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#161B2E] group-hover:text-[#8A651E]">
+                  <span>Explore</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* 3. FOUR FREE CALCULATORS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-22">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-10 border-b border-[#DFD5C3]">
@@ -318,11 +381,22 @@ export function HomeView({ onNotify, onOpenPrivacy }: HomeViewProps) {
                 <Link
                   key={d.slug}
                   to={`/dream-dictionary/${d.slug}/`}
-                  className="group bg-[#FAF7F2] border border-[#DFD5C3] hover:border-[#B88E3A] rounded-sm p-6 transition-colors"
+                  className="group bg-[#FAF7F2] border border-[#DFD5C3] hover:border-[#B88E3A] rounded-sm p-6 flex flex-col justify-between gap-4 transition-colors"
                 >
-                  <p className="text-xs text-[#5E6C7A] mb-1.5">{d.category}</p>
-                  <h3 className="font-editorial text-2xl font-medium text-[#161B2E]">{d.symbol} Dream Meaning</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#5E6C7A]">{d.shortMeaning}</p>
+                  <div>
+                    <div className="flex items-start justify-between gap-3 mb-3.5">
+                      <DreamSymbolMedallion slug={d.slug} size="md" />
+                      <p className="text-[11px] text-[#5E6C7A] pt-1">{d.category}</p>
+                    </div>
+                    <h3 className="font-editorial text-2xl font-medium text-[#161B2E] group-hover:text-[#8A651E] transition-colors">
+                      {d.symbol} Dream Meaning
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#5E6C7A]">{d.shortMeaning}</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8A651E]">
+                    <span>Read guide</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
                 </Link>
               ))}
             </div>

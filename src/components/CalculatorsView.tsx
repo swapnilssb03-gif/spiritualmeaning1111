@@ -21,7 +21,7 @@ import {
 } from '../utils/numerology';
 import { ANGEL_NUMBERS, getAngelByNumber } from '../data/angelNumbers';
 import { CALCULATORS, getCalculatorBySlug, type CalculatorMeta } from '../data/calculators';
-import { SITE_CONFIG } from '../config/site';
+import { SITE_CONFIG, withBase } from '../config/site';
 import { OG_IMAGES } from '../config/ogMeta';
 import {
   SeoHead,
@@ -392,28 +392,46 @@ export function CalculatorsView({ onNotify }: CalculatorsViewProps) {
         />
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Calculators' }]} />
 
-        <div className="max-w-3xl pb-10 border-b border-[#DFD5C3]">
-          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#8A651E] mb-3">
-            Interactive Utility Hub
-          </p>
-          <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-[#161B2E] leading-[1.08]">
-            Free Numerology &amp; Symbolism Calculators
-          </h1>
-          <p className="mt-4 text-base text-[#5E6C7A] leading-relaxed">
-            Every tool runs privately in your browser with transparent formulas, edge-case notes,
-            and zero login required. Select a dedicated calculator below.
-          </p>
-          <div className="mt-6">
-            <SocialShareBar
-              title="Free Numerology & Sign Calculators | Spiritual Meaning"
-              description="Four free browser-based tools: 2027 Personal Year & Life Path, Angel Number Decoder, Name Numerology, and Compatibility."
-              path="/calculators/"
-              imageAssetPath={OG_IMAGES.calculators.assetPath}
-              label="Share tools"
-              compact
-              onNotify={onNotify}
-            />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center pb-10 border-b border-[#DFD5C3]">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#8A651E] mb-3">
+              Interactive Utility Hub
+            </p>
+            <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-[#161B2E] leading-[1.08]">
+              Free Numerology &amp; Symbolism Calculators
+            </h1>
+            <p className="mt-4 text-base text-[#5E6C7A] leading-relaxed max-w-2xl">
+              Every tool runs privately in your browser with transparent formulas, edge-case notes,
+              and zero login required. Select a dedicated calculator below.
+            </p>
+            <div className="mt-6">
+              <SocialShareBar
+                title="Free Numerology & Sign Calculators | Spiritual Meaning"
+                description="Four free browser-based tools: 2027 Personal Year & Life Path, Angel Number Decoder, Name Numerology, and Compatibility."
+                path="/calculators/"
+                imageAssetPath={OG_IMAGES.calculators.assetPath}
+                label="Share tools"
+                compact
+                onNotify={onNotify}
+              />
+            </div>
           </div>
+
+          <figure className="lg:col-span-5">
+            <div className="aspect-[16/9] w-full overflow-hidden rounded-sm border border-[#DFD5C3] bg-[#111625]">
+              <img
+                src={withBase(OG_IMAGES.calculators.assetPath)}
+                alt={OG_IMAGES.calculators.alt}
+                width={OG_IMAGES.calculators.width}
+                height={OG_IMAGES.calculators.height}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <figcaption className="mt-2 font-editorial text-xs italic text-[#5E6C7A]">
+              Four free browser-based calculators with full step-by-step reductions.
+            </figcaption>
+          </figure>
         </div>
 
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-7">

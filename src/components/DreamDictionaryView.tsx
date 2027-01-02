@@ -1,6 +1,15 @@
 import { useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Search, ArrowRight, ChevronDown, Calculator } from 'lucide-react';
+import {
+  Search,
+  ArrowRight,
+  ChevronDown,
+  Calculator,
+  AlertCircle,
+  Waves,
+  Compass,
+  Sun,
+} from 'lucide-react';
 import {
   DREAM_SYMBOLS,
   DREAM_CATEGORIES,
@@ -9,7 +18,7 @@ import {
 } from '../data/dreamSymbols';
 import { getAngelBySlug } from '../data/angelNumbers';
 import { getCalculatorBySlug } from '../data/calculators';
-import { SITE_CONFIG } from '../config/site';
+import { SITE_CONFIG, withBase } from '../config/site';
 import { OG_IMAGES } from '../config/ogMeta';
 import {
   SeoHead,
@@ -19,6 +28,7 @@ import {
 } from './SeoHead';
 import { Breadcrumbs } from './Breadcrumbs';
 import { SocialShareBar } from './SocialShareBar';
+import { DreamSymbolMedallion, DreamCategoryIcon } from './DreamSymbolIcon';
 
 interface DreamDictionaryViewProps {
   onNotify?: (message: string) => void;
@@ -31,6 +41,14 @@ export function DreamDictionaryView({ onNotify }: DreamDictionaryViewProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const activeDream = slug ? getDreamBySlug(slug) : undefined;
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: DREAM_SYMBOLS.length };
+    for (const entry of DREAM_SYMBOLS) {
+      counts[entry.category] = (counts[entry.category] || 0) + 1;
+    }
+    return counts;
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -117,23 +135,29 @@ export function DreamDictionaryView({ onNotify }: DreamDictionaryViewProps) {
         />
 
         <header className="pb-8 border-b border-[#DFD5C3]">
-          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#8A651E] mb-3">
-            Dream Dictionary · {activeDream.category}
-          </p>
-          <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl font-normal text-[#161B2E] leading-[1.08]">
-            {activeDream.symbol} Dream Meaning
-          </h1>
-          <p className="mt-4 font-editorial text-xl italic text-[#5E6C7A]">
-            {activeDream.shortMeaning}
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5E6C7A]">
-            <span>Last reviewed: {activeDream.lastReviewed}</span>
-            <span aria-hidden="true">·</span>
-            <Link to="/about/" className="text-[#8A651E] underline underline-offset-4 hover:text-[#161B2E]">
-              Editorial methodology
-            </Link>
+          <div className="flex flex-col sm:flex-row sm:items-start gap-5 sm:gap-7">
+            <DreamSymbolMedallion slug={activeDream.slug} size="lg" className="shadow-xs" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#8A651E] mb-2.5">
+                Dream Dictionary · {activeDream.category}
+              </p>
+              <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl font-normal text-[#161B2E] leading-[1.08]">
+                {activeDream.symbol} Dream Meaning
+              </h1>
+              <p className="mt-3.5 font-editorial text-xl italic text-[#5E6C7A]">
+                {activeDream.shortMeaning}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5E6C7A]">
+                <span>Last reviewed: {activeDream.lastReviewed}</span>
+                <span aria-hidden="true">·</span>
+                <Link to="/about/" className="text-[#8A651E] underline underline-offset-4 hover:text-[#161B2E]">
+                  Editorial methodology
+                </Link>
+              </div>
+            </div>
           </div>
-          <div className="mt-5">
+
+          <div className="mt-6">
             <SocialShareBar
               title={`${activeDream.symbol} Dream Meaning`}
               description={activeDream.shortMeaning}
@@ -144,10 +168,33 @@ export function DreamDictionaryView({ onNotify }: DreamDictionaryViewProps) {
               onNotify={onNotify}
             />
           </div>
+
+          <nav
+            aria-label="Article sections"
+            className="mt-6 pt-4 border-t border-[#DFD5C3]/70 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#5E6C7A]"
+          >
+            <span className="font-semibold text-[#161B2E] whitespace-nowrap">Jump to:</span>
+            {[
+              { href: '#dream-meaning', label: 'Quick Answer' },
+              { href: '#dream-glance', label: 'At a Glance' },
+              { href: '#dream-psychology', label: 'Psychology' },
+              { href: '#dream-emotions', label: 'Emotions' },
+              { href: '#dream-scenarios', label: 'Scenarios' },
+              { href: '#dream-faqs', label: 'FAQs' },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="hover:text-[#8A651E] underline-offset-4 hover:underline whitespace-nowrap transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
         </header>
 
         {/* 1. Direct Answer Box (AEO Snippet Target) */}
-        <section className="mt-8 bg-[#F2ECE1] border border-[#DFD5C3] rounded-sm p-6 sm:p-8">
+        <section id="dream-meaning" className="scroll-mt-24 mt-8 bg-[#F2ECE1] border border-[#DFD5C3] rounded-sm p-6 sm:p-8">
           <h2 className="text-xs font-semibold tracking-[0.18em] uppercase text-[#8A651E] mb-2">
             What Does Dreaming About {activeDream.symbol} Mean?
           </h2>
@@ -155,7 +202,7 @@ export function DreamDictionaryView({ onNotify }: DreamDictionaryViewProps) {
         </section>
 
         {/* 2. At-a-Glance Entity Table (GEO Extraction Target) */}
-        <section className="mt-8" aria-labelledby="dream-entity-heading">
+        <section id="dream-glance" className="scroll-mt-24 mt-8" aria-labelledby="dream-entity-heading">
           <h2 id="dream-entity-heading" className="text-xs font-semibold tracking-[0.18em] uppercase text-[#8A651E] mb-3">
             {activeDream.symbol} Dream At a Glance
           </h2>
@@ -211,7 +258,7 @@ export function DreamDictionaryView({ onNotify }: DreamDictionaryViewProps) {
 
         <div className="mt-12 space-y-12 max-w-prose">
           {/* 4. Psychological & Scientific Perspective */}
-          <section className="space-y-3">
+          <section id="dream-psychology" className="scroll-mt-24 space-y-3">
             <h2 className="font-editorial text-3xl text-[#161B2E]">
               What Do Psychology &amp; Sleep Science Say About {activeDream.symbol} Dreams?
             </h2>
@@ -241,29 +288,32 @@ export function DreamDictionaryView({ onNotify }: DreamDictionaryViewProps) {
           </section>
 
           {/* 6. Emotion & Context Matrix */}
-          <section className="space-y-5 pt-8 border-t border-[#DFD5C3]">
+          <section id="dream-emotions" className="scroll-mt-24 space-y-5 pt-8 border-t border-[#DFD5C3]">
             <h2 className="font-editorial text-3xl text-[#161B2E]">
               How Does Emotion Shift the Meaning of {activeDream.symbol} Dreams?
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {(
                 [
-                  { label: 'If you felt fear or tension', text: activeDream.emotionMatrix.fear },
-                  { label: 'If you felt calm or steady', text: activeDream.emotionMatrix.calm },
-                  { label: 'If you felt curiosity', text: activeDream.emotionMatrix.curiosity },
-                  { label: 'If you felt relief', text: activeDream.emotionMatrix.relief },
+                  { label: 'If you felt fear or tension', text: activeDream.emotionMatrix.fear, Icon: AlertCircle },
+                  { label: 'If you felt calm or steady', text: activeDream.emotionMatrix.calm, Icon: Waves },
+                  { label: 'If you felt curiosity', text: activeDream.emotionMatrix.curiosity, Icon: Compass },
+                  { label: 'If you felt relief', text: activeDream.emotionMatrix.relief, Icon: Sun },
                 ] as const
-              ).map((cell) => (
-                <div key={cell.label} className="bg-[#FAF7F2] border border-[#DFD5C3] rounded-sm p-5">
-                  <h3 className="font-editorial text-xl text-[#161B2E] mb-1.5">{cell.label}</h3>
-                  <p className="text-sm leading-relaxed text-[#2A2F3D]">{cell.text}</p>
+              ).map(({ label, text, Icon }) => (
+                <div key={label} className="bg-[#FAF7F2] border border-[#DFD5C3] rounded-sm p-5">
+                  <div className="flex items-center gap-2.5 mb-2">
+                    <Icon className="w-4 h-4 text-[#8A651E] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                    <h3 className="font-editorial text-xl text-[#161B2E] leading-tight">{label}</h3>
+                  </div>
+                  <p className="text-sm leading-relaxed text-[#2A2F3D]">{text}</p>
                 </div>
               ))}
             </div>
           </section>
 
           {/* 7. Specific Scenario Variations */}
-          <section className="space-y-4 pt-8 border-t border-[#DFD5C3]">
+          <section id="dream-scenarios" className="scroll-mt-24 space-y-4 pt-8 border-t border-[#DFD5C3]">
             <h2 className="font-editorial text-3xl text-[#161B2E]">
               5 Common {activeDream.symbol} Dream Scenarios
             </h2>
@@ -296,7 +346,7 @@ export function DreamDictionaryView({ onNotify }: DreamDictionaryViewProps) {
           </section>
 
           {/* 9. Unique FAQs */}
-          <section className="pt-4">
+          <section id="dream-faqs" className="scroll-mt-24 pt-4">
             <h2 className="font-editorial text-3xl text-[#161B2E] mb-5">
               Frequently Asked Questions About {activeDream.symbol} Dreams
             </h2>
@@ -346,12 +396,13 @@ export function DreamDictionaryView({ onNotify }: DreamDictionaryViewProps) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7 text-sm">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A651E] mb-3">Related Dream Symbols</p>
-              <ul className="space-y-2.5">
+              <ul className="space-y-3">
                 {relatedDreams.map((d) => (
                   <li key={d.slug}>
-                    <Link to={`/dream-dictionary/${d.slug}/`} className="inline-flex items-center gap-1.5 text-[#161B2E] hover:text-[#8A651E] font-medium">
+                    <Link to={`/dream-dictionary/${d.slug}/`} className="group inline-flex items-center gap-2.5 text-[#161B2E] hover:text-[#8A651E] font-medium transition-colors">
+                      <DreamSymbolMedallion slug={d.slug} size="sm" />
                       <span>{d.symbol} Dream Meaning</span>
-                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0 group-hover:translate-x-0.5 transition-transform" />
                     </Link>
                   </li>
                 ))}
@@ -419,29 +470,46 @@ export function DreamDictionaryView({ onNotify }: DreamDictionaryViewProps) {
       />
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Dream Dictionary' }]} />
 
-      <div className="max-w-3xl pb-10 border-b border-[#DFD5C3]">
-        <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#8A651E] mb-3">
-          Editorial Archive · {DREAM_SYMBOLS.length} Symbol Guides
-        </p>
-        <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-[#161B2E] leading-[1.08]">
-          Dream Dictionary
-        </h1>
-        <p className="mt-4 text-base text-[#5E6C7A] leading-relaxed">
-          Thoughtful guides grounded in emotional memory, Jungian symbolism, and cross-cultural
-          history—designed for clarity instead of rigid superstition.
-        </p>
-      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center pb-10 border-b border-[#DFD5C3]">
+        <div className="lg:col-span-7">
+          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#8A651E] mb-3">
+            Editorial Archive · {DREAM_SYMBOLS.length} Symbol Guides
+          </p>
+          <h1 className="font-editorial text-4xl sm:text-5xl font-normal text-[#161B2E] leading-[1.08]">
+            Dream Dictionary
+          </h1>
+          <p className="mt-4 text-base text-[#5E6C7A] leading-relaxed max-w-2xl">
+            Thoughtful guides grounded in emotional memory, Jungian symbolism, and cross-cultural
+            history—designed for clarity instead of rigid superstition.
+          </p>
+          <div className="mt-6">
+            <SocialShareBar
+              title="Dream Dictionary – 50 Research-Informed Guides | Spiritual Meaning"
+              description="Explore 50 dream symbol interpretations blending sleep psychology, cultural history, and morning reflection prompts."
+              path="/dream-dictionary/"
+              imageAssetPath={OG_IMAGES.dreamDictionary.assetPath}
+              label="Share dictionary"
+              compact
+              onNotify={onNotify}
+            />
+          </div>
+        </div>
 
-      <div className="mt-6">
-        <SocialShareBar
-          title="Dream Dictionary – 50 Research-Informed Guides | Spiritual Meaning"
-          description="Explore 50 dream symbol interpretations blending sleep psychology, cultural history, and morning reflection prompts."
-          path="/dream-dictionary/"
-          imageAssetPath={OG_IMAGES.dreamDictionary.assetPath}
-          label="Share dictionary"
-          compact
-          onNotify={onNotify}
-        />
+        <figure className="lg:col-span-5">
+          <div className="aspect-[16/9] w-full overflow-hidden rounded-sm border border-[#DFD5C3] bg-[#F2ECE1]">
+            <img
+              src={withBase(OG_IMAGES.dreamDictionary.assetPath)}
+              alt={OG_IMAGES.dreamDictionary.alt}
+              width={OG_IMAGES.dreamDictionary.width}
+              height={OG_IMAGES.dreamDictionary.height}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <figcaption className="mt-2 font-editorial text-xs italic text-[#5E6C7A]">
+            Illustrated archive of animals, nature, places, and recurring human motifs.
+          </figcaption>
+        </figure>
       </div>
 
       <div className="mt-8 space-y-5">
@@ -459,20 +527,30 @@ export function DreamDictionaryView({ onNotify }: DreamDictionaryViewProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {(['All', ...DREAM_CATEGORIES] as const).map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategory(cat)}
-              className={`px-3.5 py-2 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                category === cat
-                  ? 'bg-[#161B2E] border-[#161B2E] text-[#FAF7F2]'
-                  : 'bg-[#FAF7F2] border-[#DFD5C3] text-[#2A2F3D] hover:border-[#8A651E]'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+          {(['All', ...DREAM_CATEGORIES] as const).map((cat) => {
+            const active = category === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategory(cat)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  active
+                    ? 'bg-[#161B2E] border-[#161B2E] text-[#FAF7F2]'
+                    : 'bg-[#FAF7F2] border-[#DFD5C3] text-[#2A2F3D] hover:border-[#8A651E]'
+                }`}
+              >
+                <DreamCategoryIcon
+                  category={cat}
+                  className={`w-4 h-4 shrink-0 ${active ? 'text-[#D4B26A]' : 'text-[#8A651E]'}`}
+                />
+                <span>{cat}</span>
+                <span className={`tabular-nums ${active ? 'text-[#D4B26A]' : 'text-[#5E6C7A]'}`}>
+                  {categoryCounts[cat] ?? 0}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -503,8 +581,13 @@ export function DreamDictionaryView({ onNotify }: DreamDictionaryViewProps) {
               className="group bg-[#FAF7F2] border border-[#DFD5C3] hover:border-[#B88E3A] hover:bg-[#F2ECE1]/60 rounded-sm p-6 flex flex-col justify-between gap-4 transition-colors"
             >
               <div>
-                <p className="text-xs text-[#5E6C7A] mb-2">{entry.category}</p>
-                <h2 className="font-editorial text-3xl font-medium text-[#161B2E] leading-tight">
+                <div className="flex items-start justify-between gap-3 mb-4">
+                  <DreamSymbolMedallion slug={entry.slug} size="md" />
+                  <p className="text-[11px] text-[#5E6C7A] text-right leading-snug pt-1">
+                    {entry.category}
+                  </p>
+                </div>
+                <h2 className="font-editorial text-3xl font-medium text-[#161B2E] leading-tight group-hover:text-[#8A651E] transition-colors">
                   {entry.symbol}
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#2A2F3D]">{entry.shortMeaning}</p>
